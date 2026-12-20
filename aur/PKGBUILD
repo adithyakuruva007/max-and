@@ -1,0 +1,48 @@
+# Maintainer: Inspired Android
+
+pkgname=max-bin
+pkgver=2.7.0
+pkgrel=1
+pkgdesc='Private AI assistant powered by LiteRT, Gemini, ChatGPT and more'
+arch=('x86_64')
+license=('Apache-2.0')
+depends=('hicolor-icon-theme')
+provides=('max')
+conflicts=('max')
+options=('!strip')
+
+source=("Max-${pkgver}-linux-x86_64.tar.gz")
+sha256sums=('SKIP')
+
+package() {
+    # Install application files
+    install -dm755 "${pkgdir}/opt/max"
+    cp -r "${srcdir}/Max/"* "${pkgdir}/opt/max/"
+    chmod -R go-w "${pkgdir}/opt/max"
+
+    # Install wrapper script
+    install -Dm755 /dev/stdin "${pkgdir}/usr/bin/max" << 'EOF'
+#!/bin/sh
+exec /opt/max/bin/Max "$@"
+EOF
+
+    # Install desktop entry
+    install -Dm644 /dev/stdin "${pkgdir}/usr/share/applications/max.desktop" << EOF
+[Desktop Entry]
+Name=Max
+Comment=Private AI assistant powered by LiteRT, Gemini, ChatGPT and more
+Exec=max
+Icon=max
+Type=Application
+Categories=Utility;Network;
+Keywords=AI;Chat;Gemini;LLM;Assistant;
+StartupWMClass=compose-window
+Terminal=false
+EOF
+
+    # Install icon
+    install -Dm644 "${srcdir}/Max/icon.png" "${pkgdir}/usr/share/icons/hicolor/512x512/apps/max.png" 2>/dev/null || true
+
+    # Install license
+    install -Dm644 "${srcdir}/Max/LICENSE" "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE" 2>/dev/null || true
+}

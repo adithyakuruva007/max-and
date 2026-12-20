@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=Max
+Comment=Private AI assistant powered by LiteRT, Gemini, ChatGPT and more
+Exec=max-wrapper
+Icon=com.inspiredandroid.max
+Type=Application
+Categories=Utility;Network;
+Keywords=AI;Chat;Gemini;LLM;Assistant;
+StartupWMClass=compose-window
+Terminal=false
