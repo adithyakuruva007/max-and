@@ -1,0 +1,36 @@
+name: Publish Release APKs
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: 'Workflow run ID containing the APK artifacts'
+        required: true
+        type: string
+      tag:
+        description: 'Release tag to upload APKs to'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download APK artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p artifacts
+          gh run download "${{ inputs.run_id }}" --repo "${{ github.repository }}" --dir artifacts
+          find artifacts -type f -ls
+
+      - name: Upload APKs to GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          find artifacts -name '*.apk' -print0 | xargs -0 -r gh release upload "${{ inputs.tag }}" --repo "${{ github.repository }}" --clobber
+          gh release view "${{ inputs.tag }}" --repo "${{ github.repository }}" --json assets
