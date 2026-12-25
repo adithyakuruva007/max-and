@@ -1,37 +1,30 @@
 package com.inspiredandroid.max.ui.chat.composables
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.selection.DisableSelection
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
-import com.inspiredandroid.max.ui.components.LogoAnimation
-import com.inspiredandroid.max.ui.components.animatedGradientBorder
-import com.inspiredandroid.max.ui.handCursor
+import androidx.compose.ui.unit.sp
+import com.inspiredandroid.max.ui.MaxColors
+import com.inspiredandroid.max.ui.components.MaxSunLogo
 import max.composeapp.generated.resources.Res
 import max.composeapp.generated.resources.privacy_agree_prefix
 import max.composeapp.generated.resources.privacy_policy
-import max.composeapp.generated.resources.start_interactive_ui
 import max.composeapp.generated.resources.welcome_message
 import org.jetbrains.compose.resources.stringResource
 
@@ -41,19 +34,24 @@ internal fun EmptyState(
     isUsingSharedKey: Boolean,
 ) {
     Column(
-        modifier = modifier,
+        modifier = modifier.padding(horizontal = 24.dp),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        LogoAnimation()
-        Spacer(Modifier.height(16.dp))
+        MaxSunLogo(size = 72.dp, contentDescription = "Max Logo")
+        Spacer(Modifier.height(24.dp))
         Text(
             text = stringResource(Res.string.welcome_message),
-            style = MaterialTheme.typography.titleLarge,
-            color = MaterialTheme.colorScheme.onBackground,
+            style = MaterialTheme.typography.headlineLarge.copy(
+                fontSize = 26.sp,
+                fontWeight = FontWeight.Medium,
+            ),
+            color = MaxColors.Text,
+            textAlign = TextAlign.Center,
         )
         if (isUsingSharedKey) {
-            val linkColor = MaterialTheme.colorScheme.primary
+            Spacer(Modifier.height(12.dp))
+            val linkColor = MaxColors.Accent
             val prefixText = stringResource(Res.string.privacy_agree_prefix)
             val policyText = stringResource(Res.string.privacy_policy)
             val annotatedString = remember(prefixText, policyText, linkColor) {
@@ -68,10 +66,9 @@ internal fun EmptyState(
             }
             Text(
                 annotatedString,
-                modifier = Modifier.padding(horizontal = 16.dp),
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.bodySmall,
                 textAlign = TextAlign.Center,
-                color = MaterialTheme.colorScheme.onBackground,
+                color = MaxColors.Muted,
             )
         }
     }

@@ -6,13 +6,9 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -20,15 +16,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
-import com.inspiredandroid.max.ui.handCursor
+import com.inspiredandroid.max.ui.MaxColors
+import com.inspiredandroid.max.ui.components.MaxRoundIconButton
+import com.inspiredandroid.max.ui.icons.MaxOutlineIcons
 import max.composeapp.generated.resources.Res
 import max.composeapp.generated.resources.image_viewer_close
 import org.jetbrains.compose.resources.stringResource
@@ -36,8 +34,6 @@ import org.jetbrains.compose.resources.stringResource
 /**
  * Fullscreen image overlay. Rendered at the App root (not in a Dialog) so it
  * covers the entire Activity content including status / navigation bar areas.
- * Use via [com.inspiredandroid.max.ui.components.FullScreenImageHost] +
- * [com.inspiredandroid.max.ui.components.LocalShowFullScreenImage].
  */
 @Composable
 internal fun FullScreenImageViewerOverlay(
@@ -46,19 +42,20 @@ internal fun FullScreenImageViewerOverlay(
 ) {
     var scale by remember { mutableStateOf(1f) }
     var offset by remember { mutableStateOf(Offset.Zero) }
+    var containerSize by remember { mutableStateOf(IntSize.Zero) }
 
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color.Black.copy(alpha = 0.95f))
+            .background(MaxColors.Scrim.copy(alpha = 0.96f))
+            .onSizeChanged { containerSize = it }
             .pointerInput(Unit) {
-                // Single-tap on the backdrop dismisses, matching the old Dialog UX.
                 detectTapGestures(onTap = { onDismiss() })
             },
     ) {
         Image(
             bitmap = bitmap,
-            contentDescription = null,
+            contentDescription = "Full screen image",
             contentScale = ContentScale.Fit,
             modifier = Modifier
                 .fillMaxSize()
@@ -68,14 +65,26 @@ internal fun FullScreenImageViewerOverlay(
                     translationX = offset.x,
                     translationY = offset.y,
                 )
-                .pointerInput(Unit) {
+                .pointerInput(containerSize) {
                     detectTransformGestures { _, pan, zoom, _ ->
-                        scale = (scale * zoom).coerceIn(1f, 5f)
-                        offset = if (scale > 1f) offset + pan else Offset.Zero
+                        val newScale = (scale * zoom).coerceIn(1f, 5f)
+                        scale = newScale
+                        if (newScale > 1f) {
+                            val maxX = (containerSize.width * (newScale - 1f)) / 2f
+                            val maxY = (containerSize.height * (newScale - 1f)) / 2f
+                            val next = offset + pan
+                            offset = Offset(
+                                x = next.x.coerceIn(-maxX, maxX),
+                                y = next.y.coerceIn(-maxY, maxY),
+                            )
+                        } else {
+                            offset = Offset.Zero
+                        }
                     }
                 }
                 .pointerInput(Unit) {
                     detectTapGestures(
+                        onTap = { if (scale <= 1f) onDismiss() },
                         onDoubleTap = {
                             if (scale > 1f) {
                                 scale = 1f
@@ -87,21 +96,16 @@ internal fun FullScreenImageViewerOverlay(
                     )
                 },
         )
-        IconButton(
+        MaxRoundIconButton(
+            icon = MaxOutlineIcons.Close,
+            contentDescription = stringResource(Res.string.image_viewer_close),
             onClick = onDismiss,
+            containerColor = MaxColors.Background.copy(alpha = 0.7f),
             modifier = Modifier
                 .align(Alignment.TopEnd)
                 .statusBarsPadding()
-                .padding(8.dp)
-                .clip(RoundedCornerShape(6.dp))
-                .background(Color.Black.copy(alpha = 0.4f))
-                .handCursor(),
-        ) {
-            Icon(
-                imageVector = Icons.Default.Close,
-                contentDescription = stringResource(Res.string.image_viewer_close),
-                tint = Color.White,
-            )
-        }
+                .navigationBarsPadding()
+                .padding(16.dp),
+        )
     }
 }

@@ -28,13 +28,13 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import com.inspiredandroid.max.data.Attachment
 import com.inspiredandroid.max.decodeToImageBitmap
+import com.inspiredandroid.max.ui.MaxColors
+import com.inspiredandroid.max.ui.MaxRadii
 import com.inspiredandroid.max.ui.components.LocalShowFullScreenImage
 import com.inspiredandroid.max.ui.handCursor
-import max.composeapp.generated.resources.Res
-import max.composeapp.generated.resources.ic_file
+import com.inspiredandroid.max.ui.icons.MaxOutlineIcons
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
-import org.jetbrains.compose.resources.painterResource
 import kotlin.io.encoding.Base64
 import kotlin.io.encoding.ExperimentalEncodingApi
 
@@ -46,15 +46,15 @@ internal fun UserMessage(
 ) {
     val showFullScreen = LocalShowFullScreenImage.current
     SelectionContainer {
-        Row(Modifier.padding(16.dp)) {
+        Row(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
             Spacer(Modifier.weight(1f))
             Column(
                 modifier = Modifier
                     .background(
-                        MaterialTheme.colorScheme.onBackground.copy(alpha = 0.15f),
-                        RoundedCornerShape(8.dp),
+                        MaxColors.Card,
+                        RoundedCornerShape(MaxRadii.Card),
                     )
-                    .padding(16.dp),
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
                 horizontalAlignment = Alignment.End,
             ) {
                 val images = attachments.filter { it.mimeType.startsWith("image/") }
@@ -73,7 +73,7 @@ internal fun UserMessage(
                             contentDescription = null,
                             modifier = Modifier
                                 .widthIn(max = 200.dp)
-                                .clip(RoundedCornerShape(8.dp))
+                                .clip(RoundedCornerShape(14.dp))
                                 .handCursor()
                                 .clickable { showFullScreen(imageBitmap) },
                             contentScale = ContentScale.FillWidth,
@@ -92,9 +92,9 @@ internal fun UserMessage(
                                 icon = {
                                     Icon(
                                         modifier = Modifier.size(16.dp),
-                                        painter = painterResource(Res.drawable.ic_file),
+                                        imageVector = MaxOutlineIcons.File,
                                         contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.onBackground,
+                                        tint = MaxColors.Text,
                                     )
                                 },
                                 label = { Text(truncateFileName(att.fileName ?: att.mimeType)) },
@@ -108,7 +108,7 @@ internal fun UserMessage(
                 if (message.isNotEmpty()) {
                     Text(
                         text = message,
-                        color = MaterialTheme.colorScheme.onBackground,
+                        color = MaxColors.Text,
                     )
                 }
             }

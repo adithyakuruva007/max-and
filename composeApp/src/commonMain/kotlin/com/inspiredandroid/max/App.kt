@@ -2,83 +2,57 @@
 
 package com.inspiredandroid.max
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.material3.ColorScheme
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
-import androidx.compose.material3.Text
-import androidx.compose.material3.DrawerValue
-import androidx.compose.material3.rememberDrawerState
-import androidx.compose.material3.ModalNavigationDrawer
-import androidx.compose.material3.ModalDrawerSheet
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.platform.LocalUriHandler
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.ime
-import androidx.compose.foundation.layout.asPaddingValues
-import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.platform.LocalSoftwareKeyboardController
-import androidx.compose.ui.text.intl.Locale
-import androidx.compose.ui.unit.Density
-import androidx.compose.ui.unit.LayoutDirection
-import androidx.compose.ui.unit.dp
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.ui.graphics.Color
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
-import kotlinx.coroutines.launch
-import com.inspiredandroid.max.ui.chat.composables.Sidebar
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.text.intl.Locale
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
-import androidx.navigation.compose.currentBackStackEntryAsState
 import coil3.ImageLoader
 import coil3.PlatformContext
 import coil3.compose.setSingletonImageLoaderFactory
 import coil3.network.ktor3.KtorNetworkFetcherFactory
 import coil3.svg.SvgDecoder
 import com.inspiredandroid.max.data.AppSettings
-import com.inspiredandroid.max.data.ThemeMode
-import com.inspiredandroid.max.data.AppColorScheme
 import com.inspiredandroid.max.tools.CalendarPermissionController
 import com.inspiredandroid.max.tools.ContactsPermissionController
 import com.inspiredandroid.max.tools.NotificationPermissionController
@@ -89,27 +63,22 @@ import com.inspiredandroid.max.tools.SetupSmsPermissionHandler
 import com.inspiredandroid.max.tools.SetupSmsSendPermissionHandler
 import com.inspiredandroid.max.tools.SmsPermissionController
 import com.inspiredandroid.max.tools.SmsSendPermissionController
-import com.inspiredandroid.max.ui.PixelPlayerDarkColorScheme
-import com.inspiredandroid.max.ui.DarkClaymorphismColorScheme
+import com.inspiredandroid.max.ui.MaxColors
+import com.inspiredandroid.max.ui.MaxDarkColorScheme
 import com.inspiredandroid.max.ui.Theme
-import com.inspiredandroid.max.PlatformBackHandler
 import com.inspiredandroid.max.ui.chat.ChatScreen
 import com.inspiredandroid.max.ui.chat.ChatViewModel
+import com.inspiredandroid.max.ui.chat.composables.Sidebar
 import com.inspiredandroid.max.ui.components.FullScreenImageHost
-import com.inspiredandroid.max.ui.handCursor
+import com.inspiredandroid.max.ui.notifications.NotificationsScreen
 import com.inspiredandroid.max.ui.rememberSandboxAwareUriHandler
 import com.inspiredandroid.max.ui.settings.SettingsScreen
-import com.inspiredandroid.max.ui.notifications.NotificationsScreen
-import com.inspiredandroid.max.ui.withBlackBackground
-
-import max.composeapp.generated.resources.Res
-import max.composeapp.generated.resources.tab_chat
-import max.composeapp.generated.resources.tab_settings
+import com.inspiredandroid.max.ui.settings.SettingsTab
+import kotlinx.coroutines.launch
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import nl.marc_apps.tts.TextToSpeechInstance
 import nl.marc_apps.tts.experimental.ExperimentalVoiceApi
-import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.KoinApplication
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
@@ -130,8 +99,8 @@ object Notifications
 @Composable
 fun App(
     navController: NavHostController,
-    lightColorScheme: ColorScheme = PixelPlayerDarkColorScheme,
-    darkColorScheme: ColorScheme = PixelPlayerDarkColorScheme,
+    lightColorScheme: ColorScheme = MaxDarkColorScheme,
+    darkColorScheme: ColorScheme = MaxDarkColorScheme,
     textToSpeech: TextToSpeechInstance? = null,
     isKoinStarted: Boolean = false,
     onAppOpens: ((Int) -> Unit)? = null,
@@ -211,12 +180,7 @@ private fun AppContent(
         Density(defaultDensity.density * uiScale, defaultDensity.fontScale)
     }
 
-    val colorSchemeType by appSettings.colorSchemeFlow.collectAsStateWithLifecycle()
-
-    val effectiveColorScheme = when (colorSchemeType) {
-        AppColorScheme.PixelPlayer -> PixelPlayerDarkColorScheme
-        AppColorScheme.Claymorphism -> DarkClaymorphismColorScheme
-    }
+    val effectiveColorScheme = MaxDarkColorScheme
 
     val sandboxController = koinInject<SandboxController>()
     val sandboxAwareUriHandler = rememberSandboxAwareUriHandler(sandboxController)
@@ -228,19 +192,17 @@ private fun AppContent(
         Theme(colorScheme = effectiveColorScheme) {
             FullScreenImageHost {
                 val chatViewModel: ChatViewModel = koinViewModel()
-                val showTabBar = currentPlatform !is Platform.Mobile
-                val currentBackStackEntry by navController.currentBackStackEntryAsState()
-                val isHome = currentBackStackEntry?.destination?.route == "home"
 
                 var sidebarExpanded by remember { mutableStateOf(currentPlatform !is Platform.Mobile) }
                 var showSettingsInSidebar by remember { mutableStateOf(false) }
+                var settingsInitialTab by remember { mutableStateOf<SettingsTab?>(null) }
                 var showNotificationsInSidebar by remember { mutableStateOf(false) }
                 val chatUiState by chatViewModel.state.collectAsStateWithLifecycle()
 
                 LaunchedEffect(chatViewModel) {
                     chatViewModel.navigateToNotificationsRequested.collect {
                         if (currentPlatform is Platform.Mobile) {
-                            sidebarExpanded = true
+                            sidebarExpanded = false
                             showSettingsInSidebar = false
                             showNotificationsInSidebar = true
                         } else {
@@ -265,6 +227,7 @@ private fun AppContent(
                         } else if (showSettingsInSidebar) {
                             chatViewModel.refreshSettings()
                             showSettingsInSidebar = false
+                            settingsInitialTab = null
                         } else if (showNotificationsInSidebar) {
                             showNotificationsInSidebar = false
                         } else if (sidebarExpanded) {
@@ -282,6 +245,7 @@ private fun AppContent(
                                 currentConversationId = chatUiState.currentConversationId,
                                 onNavigateToSettings = {
                                     sidebarExpanded = false
+                                    settingsInitialTab = null
                                     showSettingsInSidebar = true
                                     showNotificationsInSidebar = false
                                 },
@@ -316,6 +280,13 @@ private fun AppContent(
                                         textToSpeech = textToSpeech,
                                         onNavigateToSettings = {
                                             sidebarExpanded = false
+                                            settingsInitialTab = null
+                                            showSettingsInSidebar = true
+                                            showNotificationsInSidebar = false
+                                        },
+                                        onNavigateToServices = {
+                                            sidebarExpanded = false
+                                            settingsInitialTab = SettingsTab.Services
                                             showSettingsInSidebar = true
                                             showNotificationsInSidebar = false
                                         },
@@ -335,19 +306,39 @@ private fun AppContent(
                     )
 
                         if (showSettingsInSidebar) {
-                            Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+                            Box(
+                                Modifier
+                                    .fillMaxSize()
+                                    .background(MaterialTheme.colorScheme.background)
+                                    .clickable(
+                                        interactionSource = remember { MutableInteractionSource() },
+                                        indication = null,
+                                        onClick = {},
+                                    ),
+                            ) {
                                 SettingsScreen(
                                     onNavigateBack = {
                                         chatViewModel.refreshSettings()
                                         showSettingsInSidebar = false
+                                        settingsInitialTab = null
                                     },
                                     navigationTabBar = null,
                                     onToggleSidebar = { sidebarExpanded = false },
                                     isSidebarExpanded = sidebarExpanded,
+                                    initialTab = settingsInitialTab,
                                 )
                             }
                         } else if (showNotificationsInSidebar) {
-                            Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+                            Box(
+                                Modifier
+                                    .fillMaxSize()
+                                    .background(MaterialTheme.colorScheme.background)
+                                    .clickable(
+                                        interactionSource = remember { MutableInteractionSource() },
+                                        indication = null,
+                                        onClick = {},
+                                    ),
+                            ) {
                                 NotificationsScreen(
                                     state = chatUiState,
                                     onNavigateBack = {
@@ -367,6 +358,7 @@ private fun AppContent(
                                 state = chatUiState,
                                 currentConversationId = chatUiState.currentConversationId,
                                 onNavigateToSettings = {
+                                    settingsInitialTab = null
                                     val currentRoute = navController.currentBackStackEntry?.destination?.route ?: ""
                                     if (currentRoute.contains("settings", ignoreCase = true)) {
                                         navController.navigate(Home) {
@@ -412,6 +404,18 @@ private fun AppContent(
                                         viewModel = chatViewModel,
                                         textToSpeech = textToSpeech,
                                         onNavigateToSettings = {
+                                            settingsInitialTab = null
+                                            val currentRoute = navController.currentBackStackEntry?.destination?.route ?: ""
+                                            if (currentRoute.contains("settings", ignoreCase = true)) {
+                                                navController.navigate(Home) {
+                                                    popUpTo(Home) { inclusive = true }
+                                                }
+                                            } else {
+                                                navController.navigate(Settings)
+                                            }
+                                        },
+                                        onNavigateToServices = {
+                                            settingsInitialTab = SettingsTab.Services
                                             val currentRoute = navController.currentBackStackEntry?.destination?.route ?: ""
                                             if (currentRoute.contains("settings", ignoreCase = true)) {
                                                 navController.navigate(Home) {
@@ -441,11 +445,13 @@ private fun AppContent(
                                     SettingsScreen(
                                         onNavigateBack = {
                                             chatViewModel.refreshSettings()
+                                            settingsInitialTab = null
                                             navController.navigateUp()
                                         },
                                         navigationTabBar = null,
                                         onToggleSidebar = { sidebarExpanded = !sidebarExpanded },
                                         isSidebarExpanded = sidebarExpanded,
+                                        initialTab = settingsInitialTab,
                                     )
                                 }
                                 composable<Notifications> {
@@ -492,33 +498,47 @@ private fun CustomPixelSidebarDrawer(
 
     val keyboardController = LocalSoftwareKeyboardController.current
 
+    val edgeWidthPx = remember(density) { with(density) { 32.dp.toPx() } }
+    val dragThresholdPx = remember(density) { with(density) { 12.dp.toPx() } }
+
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .pointerInput(drawerWidthPx, sidebarExpanded) {
+            .pointerInput(drawerWidthPx, sidebarExpanded, edgeWidthPx, dragThresholdPx) {
                 awaitEachGesture {
                     val down = awaitFirstDown(pass = PointerEventPass.Initial)
-                    val screenWidthPx = size.width.toFloat()
-                    val isLeftEdge20Touch = down.position.x <= screenWidthPx * 0.2f
+                    val isLeftEdgeTouch = down.position.x <= edgeWidthPx
 
                     var dragging = false
+                    var cancelled = false
                     var lastX = down.position.x
+                    var lastY = down.position.y
                     var totalDragX = 0f
+                    var totalDragY = 0f
 
                     while (true) {
                         val event = awaitPointerEvent(pass = PointerEventPass.Initial)
-                        val change = event.changes.firstOrNull() ?: break
+                        val change = event.changes.firstOrNull { it.id == down.id } ?: break
                         if (!change.pressed) break
 
-                        val currentX = change.position.x
-                        val dragAmount = currentX - lastX
-                        lastX = currentX
-                        totalDragX += dragAmount
+                        val dragAmountX = change.position.x - lastX
+                        val dragAmountY = change.position.y - lastY
+                        lastX = change.position.x
+                        lastY = change.position.y
+                        totalDragX += dragAmountX
+                        totalDragY += dragAmountY
 
-                        if (!dragging) {
-                            val isRightwardSwipe = !sidebarExpanded && isLeftEdge20Touch && totalDragX > 8f
-                            val isLeftwardOrOpenSwipe = sidebarExpanded && kotlin.math.abs(totalDragX) > 8f
-                            if (isRightwardSwipe || isLeftwardOrOpenSwipe) {
+                        if (!dragging && !cancelled) {
+                            val absX = kotlin.math.abs(totalDragX)
+                            val absY = kotlin.math.abs(totalDragY)
+                            // Yield to vertical scrolling if user moves clearly vertically first.
+                            if (absY > dragThresholdPx && absY > absX) {
+                                cancelled = true
+                                continue
+                            }
+                            val isOpeningSwipe = !sidebarExpanded && isLeftEdgeTouch && totalDragX > dragThresholdPx && absX > absY * 1.5f
+                            val isClosingSwipe = sidebarExpanded && totalDragX < -dragThresholdPx && absX > absY * 1.5f
+                            if (isOpeningSwipe || isClosingSwipe) {
                                 dragging = true
                                 keyboardController?.hide()
                             }
@@ -527,7 +547,7 @@ private fun CustomPixelSidebarDrawer(
                         if (dragging) {
                             change.consume()
                             scope.launch {
-                                val newOffset = (offsetX.value + dragAmount).coerceIn(-drawerWidthPx, 0f)
+                                val newOffset = (offsetX.value + dragAmountX).coerceIn(-drawerWidthPx, 0f)
                                 offsetX.snapTo(newOffset)
                             }
                         }
@@ -555,8 +575,8 @@ private fun CustomPixelSidebarDrawer(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .graphicsLayer { alpha = 0.55f * progress }
-                    .background(Color.Black)
+                    .graphicsLayer { alpha = 0.6f * progress }
+                    .background(MaxColors.Scrim)
                     .clickable(
                         interactionSource = remember { MutableInteractionSource() },
                         indication = null,
@@ -577,9 +597,10 @@ private fun CustomPixelSidebarDrawer(
                 .graphicsLayer {
                     translationX = offsetX.value
                 },
-            shape = RoundedCornerShape(topEnd = 24.dp, bottomEnd = 24.dp),
-            color = MaterialTheme.colorScheme.surfaceContainerLow,
-            shadowElevation = (8 * progress).dp
+            shape = RoundedCornerShape(0.dp),
+            color = MaxColors.Background,
+            shadowElevation = 0.dp,
+            tonalElevation = 0.dp,
         ) {
             sidebarContent()
         }

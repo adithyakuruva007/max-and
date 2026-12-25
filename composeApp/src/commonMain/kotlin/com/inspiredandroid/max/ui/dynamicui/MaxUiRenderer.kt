@@ -557,7 +557,7 @@ private fun RenderButton(
             disabledContainerColor = MaterialTheme.colorScheme.primary,
             disabledContentColor = MaterialTheme.colorScheme.onPrimary,
         )
-        Button(shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp), 
+        Button(shape = androidx.compose.foundation.shape.CircleShape,
             onClick = {},
             enabled = false,
             colors = pressedColors,
@@ -566,10 +566,10 @@ private fun RenderButton(
         return
     }
     when (node.variant) {
-        ButtonVariant.OUTLINED -> OutlinedButton(shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp), onClick = onClick, enabled = enabled, modifier = buttonModifier) { labelContent() }
-        ButtonVariant.TEXT -> TextButton(shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp), onClick = onClick, enabled = enabled, modifier = buttonModifier) { labelContent() }
-        ButtonVariant.TONAL -> FilledTonalButton(shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp), onClick = onClick, enabled = enabled, modifier = buttonModifier) { labelContent() }
-        ButtonVariant.FILLED, null -> Button(shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp), onClick = onClick, enabled = enabled, modifier = buttonModifier) { labelContent() }
+        ButtonVariant.OUTLINED -> OutlinedButton(shape = androidx.compose.foundation.shape.CircleShape, onClick = onClick, enabled = enabled, modifier = buttonModifier) { labelContent() }
+        ButtonVariant.TEXT -> TextButton(shape = androidx.compose.foundation.shape.CircleShape, onClick = onClick, enabled = enabled, modifier = buttonModifier) { labelContent() }
+        ButtonVariant.TONAL -> FilledTonalButton(shape = androidx.compose.foundation.shape.CircleShape, onClick = onClick, enabled = enabled, modifier = buttonModifier) { labelContent() }
+        ButtonVariant.FILLED, null -> Button(shape = androidx.compose.foundation.shape.CircleShape, onClick = onClick, enabled = enabled, modifier = buttonModifier) { labelContent() }
     }
 }
 

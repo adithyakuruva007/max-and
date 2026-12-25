@@ -1,35 +1,36 @@
 # Appearance
 
-**Last verified:** 2026-05-14
+**Last verified:** 2026-12-26
 
-Max has a four-way theme picker — **System**, **Light**, **Dark**, and **OLED** — exposed in Settings on every platform. The default is System, which follows the operating system's dark/light preference. The other three force a specific theme regardless of system state. Dark uses a soft dark background (`#121212`) with slightly lighter surfaces (`#1E1E1E`); OLED flattens the background and the lowest surface tier to pure black (`#000000`) for users who want to save power on OLED panels.
+Max uses a unified flat dark visual theme designed around a graphite background (`#1A1A1E`), raised card surfaces (`#242428`), crisp outline borders (`#35353B`), high-contrast text (`#F4F4F5`), muted secondary labels (`#96969E`), and warm amber accents (`#F7C65C`). Semantic status indicators use green (`#4CC38A`), amber-orange (`#F08C3A`), and red (`#E5534B`).
 
-Cards, dialogs, bottom sheets, and menus stay visually lifted in either dark variant because only the lowest surface tiers are affected; container tiers keep their default Material 3 elevation.
+The UI avoids shadows, tonal elevation tinting, gradients, and blue accents. Typography uses bundled Geist font weights 400 (Regular) and 500 (Medium) across headings, body text, and labels. Shapes follow consistent radii: `20dp` for grouped cards and dialogs, `24dp` for the chat composer, and fully round pill/circle geometry for buttons, chips, and icon actions.
 
 ## Behavior
 
-- **System**: `isSystemInDarkTheme()` decides between the light and dark schemes.
-- **Light**: forces the Material 3 light scheme.
-- **Dark**: forces the Material 3 dark scheme. `background` renders `#121212` and `surface` renders `#1E1E1E`. `surfaceContainer*` tiers use their default Material 3 dark values so elevated components remain visible. `onBackground` / `onSurface` stay white.
-- **OLED**: forces dark + pure-black override. `background`, `surface`, and `surfaceContainerLowest` render pure black. The elevated `surfaceContainer*` tiers are unchanged so cards and menus stay visible against black.
-- **Material You (Android 12+)**: wallpaper-derived accent colors (`primary`, `secondary`, `tertiary`) always apply. When OLED is selected, the black override is layered on top of the dynamic dark scheme so accents and buttons continue to track the wallpaper.
-- **Reactivity**: changing the theme picker recomposes the theme immediately without an app restart.
-
-The picker exists on every platform because system theme detection is unreliable on some desktop window systems (notably Linux/Wayland), so users there need an explicit override.
+- **Unified dark palette**: The application renders the flat dark reference palette across mobile and desktop regardless of system light/dark preference. System status and navigation bars always use light icons over transparent bars so controls remain readable against `#1A1A1E`.
+- **Pre-Compose launch frame**: Both day and night Android window styles set the window background to `#1A1A1E` to avoid a white or mismatched flash during cold start.
+- **Navigation chrome**: Home uses a centered header with round outline buttons (`48dp`), a 10-ray sunburst emblem, and a flat composer whose primary round button transitions between voice input (empty), send (text entered), and stop (loading). Settings opens a vertical grouped list where each section navigates to its own screen with back navigation.
+- **Accessibility**: Connection status dots in Services carry explicit content descriptions matching each connection state. All modal bottom sheets and dialogs use flat `#242428` surfaces with zero tonal elevation and respect navigation bar insets.
+- **Iconography**: Core navigation and action controls share a single outline stroke icon style (`24×24` viewport, `1.8` stroke weight, rounded caps and joins).
 
 ## Component guidance
 
-When adding new surfaces in dark mode, **do not** bind fills to `surface` if the element should stand out from the page background with OLED selected — in OLED `surface` becomes black and the element will be invisible against the background. Use `surfaceContainer` (or higher) for anything that represents a raised card, pill, or control.
+When adding new surfaces, use the shared card (`#242428`, `20dp` radius), grouped list row (`64dp` min height), round icon button (`48dp`), pill button (`48dp` height), and outline icon components so spacing, borders, and contrast stay consistent without introducing shadows or gradients.
 
 ## Key Files
 
 | File | Purpose |
 |------|---------|
-| `composeApp/.../ui/Theme.kt` | `DarkColorScheme` / `LightColorScheme` constants; `withBlackBackground()` extension that flattens a dark scheme to pure black |
-| `composeApp/.../data/AppSettings.kt` | `ThemeMode` enum; `themeModeFlow` / `getThemeMode()` / `setThemeMode()` — the persistent setting, with one-time migration from the legacy OLED boolean |
-| `composeApp/.../App.kt` | Shared `AppContent` — observes `themeModeFlow`, picks `lightColorScheme` / `darkColorScheme` / `darkColorScheme.withBlackBackground()` based on the selected mode |
-| `composeApp/.../ui/settings/SettingsScreen.kt` | Theme mode dropdown in the General tab |
-| `androidApp/.../MainActivity.kt` | Android entry — supplies dynamic-color light/dark schemes; the resolved `isDarkTheme` (from `themeMode` + system) drives the system-bar style |
-| `androidApp/.../res/values-night/styles.xml` | Pre-Compose window background set to `#FF121212` to match the default dark frame |
-| `composeApp/.../iosMain/.../MainViewController.kt` | iOS entry — uses common `App` defaults |
-| `composeApp/.../desktopMain/.../main.kt` | Desktop entry — uses common `App` defaults; also configures HiDPI hints and an initial 1280×800 `WindowState` so the window opens at a usable size on Linux/Wayland |
+| `composeApp/.../ui/Theme.kt` | Reference palette tokens, radii, shapes, Geist typography, and flat surface helpers |
+| `composeApp/.../ui/components/MaxDesignComponents.kt` | Shared round icon button, top bar, section label, grouped card, list row, pill button, status dot, and composer card with previews |
+| `composeApp/.../ui/components/MaxSunLogo.kt` | Vector 10-ray sunburst brand mark |
+| `composeApp/.../ui/icons/MaxOutlineIcons.kt` | Consistent outline icon set used across navigation and controls |
+| `composeApp/.../ui/components/AnimatedGradientBorder.kt` | Flat outline border helper replacing legacy gradient borders |
+| `composeApp/.../App.kt` | Root layout, mobile drawer gesture handling, Settings/Notifications overlays, and service route wiring |
+| `composeApp/.../ui/settings/SettingsScreen.kt` | Vertical grouped Settings menu, sub-screen routing, scroll reset, and system back handling |
+| `composeApp/.../ui/settings/ServicesSettings.kt` | Single grouped Services card with drag-to-reorder, accessible status dots, expand/collapse, and add-service sheet |
+| `androidApp/.../MainActivity.kt` | Android entry — always applies dark-background edge-to-edge system bar styling |
+| `androidApp/.../res/values/styles.xml` | Pre-Compose window background set to `#FF1A1A1E` |
+| `androidApp/.../res/values-night/styles.xml` | Pre-Compose dark window background set to `#FF1A1A1E` |
+| `composeApp/.../desktopMain/.../main.kt` | Desktop entry — HiDPI hints and initial 1280×800 window state |

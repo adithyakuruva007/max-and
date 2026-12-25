@@ -381,7 +381,7 @@ private fun SoulEditor(
 
         if (hasChanges) {
             Spacer(Modifier.height(8.dp))
-            Button(shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp), 
+            Button(shape = androidx.compose.foundation.shape.CircleShape,
                 onClick = { onSaveSoul(editedText.trim()) },
                 modifier = Modifier.align(CenterHorizontally).handCursor(),
             ) {
@@ -396,7 +396,7 @@ private fun SoulEditor(
             title = { Text(stringResource(Res.string.settings_soul_reset)) },
             text = { Text(stringResource(Res.string.settings_soul_reset_confirm)) },
             confirmButton = {
-                TextButton(shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp), 
+                TextButton(shape = androidx.compose.foundation.shape.CircleShape,
                     onClick = {
                         showResetDialog = false
                         onSaveSoul("")
@@ -408,7 +408,7 @@ private fun SoulEditor(
                 }
             },
             dismissButton = {
-                TextButton(shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp), 
+                TextButton(shape = androidx.compose.foundation.shape.CircleShape,
                     onClick = { showResetDialog = false },
                     modifier = Modifier.handCursor(),
                 ) {
@@ -457,7 +457,7 @@ private fun MemoryList(
                 Spacer(Modifier.height(8.dp))
             }
             if (sortedMemories.size > previewMemories.size) {
-                OutlinedButton(shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp), 
+                OutlinedButton(shape = androidx.compose.foundation.shape.CircleShape,
                     onClick = { showAllDialog = true },
                     modifier = Modifier.align(CenterHorizontally).handCursor(),
                 ) {
@@ -499,6 +499,9 @@ private fun AllMemoriesSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        containerColor = com.inspiredandroid.max.ui.MaxColors.Card,
+        contentColor = com.inspiredandroid.max.ui.MaxColors.Text,
+        tonalElevation = 0.dp,
     ) {
         Column(
             modifier = Modifier
@@ -540,6 +543,9 @@ private fun EditMemorySheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        containerColor = com.inspiredandroid.max.ui.MaxColors.Card,
+        contentColor = com.inspiredandroid.max.ui.MaxColors.Text,
+        tonalElevation = 0.dp,
     ) {
         Column(
             modifier = Modifier
@@ -571,14 +577,14 @@ private fun EditMemorySheet(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.End,
             ) {
-                TextButton(shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp), 
+                TextButton(shape = androidx.compose.foundation.shape.CircleShape,
                     onClick = onDismiss,
                     modifier = Modifier.handCursor(),
                 ) {
                     Text(stringResource(Res.string.settings_memories_edit_cancel))
                 }
                 Spacer(Modifier.width(8.dp))
-                TextButton(shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp), 
+                TextButton(shape = androidx.compose.foundation.shape.CircleShape,
                     onClick = { onSave(content.trim()) },
                     enabled = hasChanges,
                     modifier = Modifier.handCursor(),
@@ -657,6 +663,9 @@ private fun TaskDetailsSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        containerColor = com.inspiredandroid.max.ui.MaxColors.Card,
+        contentColor = com.inspiredandroid.max.ui.MaxColors.Text,
+        tonalElevation = 0.dp,
     ) {
         Column(
             modifier = Modifier

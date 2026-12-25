@@ -88,7 +88,7 @@ internal fun IntegrationsContent(
                     )
 
                     Button(
-                        shape = RoundedCornerShape(16.dp), 
+                        shape = androidx.compose.foundation.shape.CircleShape,
                         onClick = { directoryPicker.launch() },
                         modifier = Modifier.handCursor()
                     ) {
@@ -125,7 +125,7 @@ internal fun IntegrationsContent(
                 )
 
                 Button(
-                    shape = RoundedCornerShape(16.dp), 
+                    shape = androidx.compose.foundation.shape.CircleShape,
                     onClick = { actions.onSelectTab(SettingsTab.Tools) },
                     modifier = Modifier.handCursor()
                 ) {

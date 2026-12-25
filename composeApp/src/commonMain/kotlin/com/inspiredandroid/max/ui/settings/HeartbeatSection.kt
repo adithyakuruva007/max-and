@@ -223,7 +223,7 @@ internal fun HeartbeatSection(
                 val selectedEntry = heartbeatServiceEntries.find { it.instanceId == heartbeatSelectedInstanceId }
 
                 Box {
-                    OutlinedButton(shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp), 
+                    OutlinedButton(shape = androidx.compose.foundation.shape.CircleShape,
                         onClick = { modelExpanded = true },
                         modifier = Modifier.handCursor(),
                     ) {
@@ -367,7 +367,7 @@ internal fun HeartbeatSection(
 
             if (hasChanges) {
                 Spacer(Modifier.height(8.dp))
-                Button(shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp), 
+                Button(shape = androidx.compose.foundation.shape.CircleShape,
                     onClick = { onSaveHeartbeatPrompt(editedText.trim()) },
                     modifier = Modifier.align(CenterHorizontally).handCursor(),
                 ) {
@@ -437,7 +437,7 @@ internal fun HeartbeatSection(
             title = { Text(stringResource(Res.string.settings_soul_reset)) },
             text = { Text(stringResource(Res.string.settings_heartbeat_reset_confirm)) },
             confirmButton = {
-                TextButton(shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp), 
+                TextButton(shape = androidx.compose.foundation.shape.CircleShape,
                     onClick = {
                         showResetDialog = false
                         onSaveHeartbeatPrompt("")
@@ -449,7 +449,7 @@ internal fun HeartbeatSection(
                 }
             },
             dismissButton = {
-                TextButton(shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp), 
+                TextButton(shape = androidx.compose.foundation.shape.CircleShape,
                     onClick = { showResetDialog = false },
                     modifier = Modifier.handCursor(),
                 ) {
@@ -703,7 +703,7 @@ private fun PermissionRequiredRow(
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
     Spacer(Modifier.height(8.dp))
-    OutlinedButton(shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp), onClick = onGrant) {
+    OutlinedButton(shape = androidx.compose.foundation.shape.CircleShape, onClick = onGrant) {
         Text(buttonLabel)
     }
 }
@@ -756,7 +756,7 @@ internal fun NotificationsSection(
                             MaterialTheme.colorScheme.error
                         },
                     )
-                    OutlinedButton(shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp), onClick = onOpenAccessSettings) {
+                    OutlinedButton(shape = androidx.compose.foundation.shape.CircleShape, onClick = onOpenAccessSettings) {
                         Text(stringResource(Res.string.settings_notifications_manage_apps))
                     }
                 }
@@ -773,7 +773,7 @@ internal fun NotificationsSection(
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.primary,
                         )
-                        TextButton(shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp), onClick = onClearPending) {
+                        TextButton(shape = androidx.compose.foundation.shape.CircleShape, onClick = onClearPending) {
                             Text(stringResource(Res.string.settings_notifications_clear_queue))
                         }
                     }

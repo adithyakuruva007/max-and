@@ -47,6 +47,8 @@ import max.composeapp.generated.resources.waiting_brewing
 import max.composeapp.generated.resources.waiting_content_description
 import max.composeapp.generated.resources.waiting_thinking
 import max.composeapp.generated.resources.waiting_working
+import com.inspiredandroid.max.ui.MaxColors
+import com.inspiredandroid.max.ui.MaxRadii
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
@@ -79,21 +81,21 @@ internal fun WaitingResponseRow(
         Box(
             modifier = Modifier
                 .background(
-                    MaterialTheme.colorScheme.surfaceVariant,
-                    RoundedCornerShape(8.dp),
+                    MaxColors.Card,
+                    RoundedCornerShape(MaxRadii.Card),
                 )
                 .animateContentSize(
                     animationSpec = tween(durationMillis = 300, easing = FastOutSlowInEasing),
                 )
-                .padding(12.dp)
+                .padding(horizontal = 16.dp, vertical = 12.dp)
                 .semantics { contentDescription = waitingCd },
         ) {
             PulsingStatusIndicator(
                 toolSummary = summary,
                 isStatusOnly = effectiveStatusOnly,
-                dotSize = 16.dp,
-                dotColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                textColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                dotSize = 10.dp,
+                dotColor = MaxColors.Accent,
+                textColor = MaxColors.Muted,
                 textStyle = MaterialTheme.typography.bodyMedium,
             )
         }
@@ -154,7 +156,7 @@ internal fun PulsingStatusIndicator(
                     scaleY = pulseScale
                     alpha = pulseAlpha
                 }
-                .background(dotColor, RoundedCornerShape(2.dp)),
+                .background(dotColor, CircleShape),
         )
         Spacer(Modifier.width(8.dp))
         if (isStatusOnly && toolSummary != null) {

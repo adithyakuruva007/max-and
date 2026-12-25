@@ -36,22 +36,21 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SmallFloatingActionButton
 import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import com.inspiredandroid.max.ui.MaxColors
+import com.inspiredandroid.max.ui.MaxRadii
+import com.inspiredandroid.max.ui.icons.MaxOutlineIcons
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -135,6 +134,7 @@ fun ChatScreen(
     viewModel: ChatViewModel = koinViewModel(),
     textToSpeech: TextToSpeechInstance?,
     onNavigateToSettings: () -> Unit,
+    onNavigateToServices: () -> Unit = onNavigateToSettings,
     onNavigateToNotifications: () -> Unit,
     isSandboxAvailable: Boolean = false,
     navigationTabBar: (@Composable () -> Unit)? = null,
@@ -147,6 +147,7 @@ fun ChatScreen(
         uiState = uiState,
         textToSpeech = textToSpeech,
         onNavigateToSettings = onNavigateToSettings,
+        onNavigateToServices = onNavigateToServices,
         onNavigateToNotifications = onNavigateToNotifications,
         isSandboxAvailable = isSandboxAvailable,
         navigationTabBar = navigationTabBar,
@@ -160,6 +161,7 @@ fun ChatScreenContent(
     uiState: ChatUiState,
     textToSpeech: TextToSpeechInstance? = null,
     onNavigateToSettings: () -> Unit = {},
+    onNavigateToServices: () -> Unit = onNavigateToSettings,
     onNavigateToNotifications: () -> Unit = {},
     isSandboxAvailable: Boolean = false,
     navigationTabBar: (@Composable () -> Unit)? = null,
@@ -173,6 +175,7 @@ fun ChatScreenContent(
         uiState = uiState,
         textToSpeech = textToSpeech,
         onNavigateToSettings = onNavigateToSettings,
+        onNavigateToServices = onNavigateToServices,
         onNavigateToNotifications = onNavigateToNotifications,
         isSandboxAvailable = isSandboxAvailable,
         navigationTabBar = navigationTabBar,
@@ -191,6 +194,7 @@ private fun ChatModeScreen(
     uiState: ChatUiState,
     textToSpeech: TextToSpeechInstance?,
     onNavigateToSettings: () -> Unit,
+    onNavigateToServices: () -> Unit = onNavigateToSettings,
     onNavigateToNotifications: () -> Unit,
     isSandboxAvailable: Boolean,
     navigationTabBar: (@Composable () -> Unit)?,
@@ -243,6 +247,7 @@ private fun ChatModeScreen(
                 isChatHistoryEmpty = uiState.history.isEmpty(),
                 hasSavedConversations = filteredConversations.any { it.id != uiState.currentConversationId },
                 onNavigateToSettings = onNavigateToSettings,
+                onNavigateToServices = onNavigateToServices,
                 isSandboxAvailable = isSandboxAvailable,
                 isSandboxOpen = isSandboxOpen,
                 isShellExecuting = isShellExecuting,
@@ -352,11 +357,14 @@ private fun ChatModeScreen(
                             val componentScope = rememberCoroutineScope()
 
                             LaunchedEffect(uiState.history.size) {
-                                // Capture history at effect start to prevent race conditions
                                 val history = uiState.history
                                 if (history.isNotEmpty()) {
-                                    listState.scrollToItem(history.lastIndex)
                                     val lastMessage = history.last()
+                                    val lastVisible = listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0
+                                    val nearBottom = listState.layoutInfo.totalItemsCount == 0 || lastVisible >= (history.lastIndex - 2).coerceAtLeast(0)
+                                    if (nearBottom || lastMessage.role == History.Role.USER) {
+                                        listState.scrollToItem(history.lastIndex)
+                                    }
                                     if (uiState.isSpeechOutputEnabled && lastMessage.role == History.Role.ASSISTANT) {
                                         componentScope.launch(getBackgroundDispatcher()) {
                                             textToSpeech?.stop()
@@ -490,6 +498,7 @@ private fun ChatModeScreen(
                                 LazyColumn(
                                     modifier = Modifier.fillMaxSize(),
                                     state = listState,
+                                    contentPadding = androidx.compose.foundation.layout.PaddingValues(top = 4.dp, bottom = 12.dp),
                                     horizontalAlignment = CenterHorizontally,
                                 ) {
                                     items(uiState.history, key = { it.id }, contentType = { it.role }) { history ->
@@ -599,7 +608,12 @@ private fun ChatModeScreen(
                                 ) {
                                     SmallFloatingActionButton(
                                         modifier = Modifier
+                                            .border(BorderStroke(1.dp, MaxColors.Outline), CircleShape)
                                             .handCursor(),
+                                        shape = CircleShape,
+                                        containerColor = MaxColors.Card,
+                                        contentColor = MaxColors.Text,
+                                        elevation = FloatingActionButtonDefaults.elevation(0.dp, 0.dp, 0.dp, 0.dp),
                                         onClick = {
                                             componentScope.launch {
                                                 val totalItems = listState.layoutInfo.totalItemsCount
@@ -609,7 +623,11 @@ private fun ChatModeScreen(
                                             }
                                         },
                                     ) {
-                                        Icon(Icons.Default.KeyboardArrowDown, contentDescription = stringResource(Res.string.scroll_to_bottom_content_description))
+                                        Icon(
+                                            MaxOutlineIcons.ChevronDown,
+                                            contentDescription = stringResource(Res.string.scroll_to_bottom_content_description),
+                                            modifier = Modifier.size(20.dp),
+                                        )
                                     }
                                 }
                             }
@@ -637,9 +655,15 @@ private fun ChatModeScreen(
         }
         SnackbarHost(
             hostState = snackbarHostState,
-            modifier = Modifier.align(BottomCenter).padding(bottom = 80.dp),
+            modifier = Modifier.align(BottomCenter).padding(bottom = 88.dp, start = 16.dp, end = 16.dp),
         ) { data ->
-            Snackbar(snackbarData = data)
+            Snackbar(
+                snackbarData = data,
+                containerColor = MaxColors.Card,
+                contentColor = MaxColors.Text,
+                actionColor = MaxColors.Accent,
+                shape = RoundedCornerShape(MaxRadii.Card),
+            )
         }
     }
 

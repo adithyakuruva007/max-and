@@ -1,46 +1,80 @@
 package com.inspiredandroid.max.ui.chat.composables
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CheckboxDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import com.inspiredandroid.max.platformHover
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import org.jetbrains.compose.resources.painterResource
-import max.composeapp.generated.resources.Res
-import max.composeapp.generated.resources.logo
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.inspiredandroid.max.data.DataRepository
+import com.inspiredandroid.max.platformHover
+import com.inspiredandroid.max.ui.MaxColors
+import com.inspiredandroid.max.ui.MaxOutlinedTextField
+import com.inspiredandroid.max.ui.MaxRadii
+import com.inspiredandroid.max.ui.chat.ChatUiState
+import com.inspiredandroid.max.ui.components.MaxPillButton
+import com.inspiredandroid.max.ui.components.MaxRoundIconButton
+import com.inspiredandroid.max.ui.components.MaxSectionLabel
+import com.inspiredandroid.max.ui.components.MaxSunLogo
+import com.inspiredandroid.max.ui.handCursor
+import com.inspiredandroid.max.ui.icons.MaxOutlineIcons
 import io.github.vinceglb.filekit.dialogs.FileKitType
 import io.github.vinceglb.filekit.dialogs.compose.rememberFilePickerLauncher
 import io.github.vinceglb.filekit.name
 import io.github.vinceglb.filekit.readBytes
-import io.github.vinceglb.filekit.PlatformFile
-import org.koin.compose.koinInject
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.inspiredandroid.max.data.ContextFile
 import kotlinx.coroutines.launch
-import com.inspiredandroid.max.ui.chat.ChatUiState
-import com.inspiredandroid.max.ui.chat.ConversationSummary
-import com.inspiredandroid.max.ui.handCursor
+import org.koin.compose.koinInject
 
-@OptIn(ExperimentalComposeUiApi::class, ExperimentalFoundationApi::class)
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun Sidebar(
     state: ChatUiState,
@@ -52,359 +86,384 @@ fun Sidebar(
     onNewChatClicked: () -> Unit = {},
     onConversationClicked: (String) -> Unit = {},
 ) {
-    val scheme = MaterialTheme.colorScheme
     var showContextDialog by remember { mutableStateOf(false) }
     var showRenameDialogForId by remember { mutableStateOf<String?>(null) }
     var renameText by remember { mutableStateOf("") }
     var showDeleteConfirmationForId by remember { mutableStateOf<String?>(null) }
-    
-    // Left sidebar surface background
-    val sidebarBg = if (scheme.background == Color.Black) {
-        Color.Black
-    } else {
-        scheme.surfaceContainerLowest.copy(alpha = 0.95f)
-    }
 
     Surface(
-        modifier = modifier.border(
-            width = 1.dp,
-            color = scheme.outlineVariant.copy(alpha = 0.3f),
-            shape = RoundedCornerShape(0.dp)
-        ),
-        color = sidebarBg,
+        modifier = modifier,
+        color = MaxColors.Background,
+        contentColor = MaxColors.Text,
+        shadowElevation = 0.dp,
+        tonalElevation = 0.dp,
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .statusBarsPadding()
-                .padding(16.dp)
-        ) {
-            // App Header & Toggle
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(bottom = 16.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.handCursor()
-                ) {
-                    Icon(
-                        painter = painterResource(Res.drawable.logo),
-                        contentDescription = "Logo",
-                        tint = Color.Unspecified,
-                        modifier = Modifier.size(32.dp)
-                    )
-                }
-
-                IconButton(
-                    onClick = onToggleSidebar,
-                    modifier = Modifier
-                        .size(36.dp)
-                        .handCursor()
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.MenuOpen,
-                        contentDescription = "Collapse sidebar",
-                        tint = scheme.onSurfaceVariant
-                    )
-                }
-            }
-
-            // Quick Actions: New Chat, Agents, Context
+        Row(modifier = Modifier.fillMaxSize()) {
             Column(
-                modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(4.dp)
-            ) {
-                SidebarActionButton(
-                    icon = Icons.Default.Add,
-                    label = "New Chat",
-                    onClick = {
-                        state.actions.startNewChat()
-                        onNewChatClicked()
-                    }
-                )
-                SidebarActionButton(
-                    icon = Icons.Default.Tune,
-                    label = "Context",
-                    onClick = { showContextDialog = true }
-                )
-            }
-
-            Spacer(Modifier.height(16.dp))
-
-            Spacer(Modifier.height(16.dp))
-
-            // Conversations (Chats) Section Header
-            Text(
-                text = "Chats",
-                fontSize = 11.sp,
-                fontWeight = FontWeight.Bold,
-                color = scheme.onSurfaceVariant.copy(alpha = 0.6f),
-                modifier = Modifier.padding(bottom = 8.dp)
-            )
-
-            // Conversations List
-            val displayConversations = remember(state.savedConversations) {
-                state.savedConversations.filter { !it.isHeartbeat }
-            }
-
-            LazyColumn(
                 modifier = Modifier
                     .weight(1f)
-                    .fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(4.dp)
+                    .fillMaxHeight()
+                    .statusBarsPadding()
+                    .navigationBarsPadding()
+                    .padding(16.dp),
             ) {
-                items(displayConversations, key = { it.id }) { conv ->
-                    val isSelected = conv.id == currentConversationId
-                    var isHovered by remember { mutableStateOf(false) }
-                    var menuExpanded by remember { mutableStateOf(false) }
+                // Header: 32dp sunburst logo left, 48dp round close button right
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 24.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    MaxSunLogo(size = 32.dp, contentDescription = "Max Logo")
 
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(8.dp))
-                            .background(
-                                when {
-                                    isSelected -> scheme.primaryContainer.copy(alpha = 0.5f)
-                                    isHovered -> scheme.surfaceVariant.copy(alpha = 0.3f)
-                                    else -> Color.Transparent
-                                }
-                            )
-                            .platformHover(onEnter = { isHovered = true }, onExit = { isHovered = false })
-                            .combinedClickable(
-                                onClick = {
-                                    state.actions.loadConversation(conv.id)
-                                    onConversationClicked(conv.id)
-                                },
-                                onLongClick = { menuExpanded = true }
-                            )
-                            .handCursor()
-                            .padding(horizontal = 8.dp, vertical = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            imageVector = if (conv.isStarred) Icons.Default.Star else Icons.Default.ChatBubbleOutline,
-                            contentDescription = null,
-                            tint = if (conv.isStarred) Color(0xFFFFC107) else scheme.onSurfaceVariant,
-                            modifier = Modifier.size(16.dp)
-                        )
-                        Spacer(Modifier.width(8.dp))
-                        Text(
-                            text = conv.title,
-                            fontSize = 13.sp,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            color = if (isSelected) scheme.onPrimaryContainer else scheme.onSurface,
-                            modifier = Modifier.weight(1f)
-                        )
+                    MaxRoundIconButton(
+                        icon = MaxOutlineIcons.ChevronLeft,
+                        contentDescription = "Close sidebar",
+                        onClick = onToggleSidebar,
+                    )
+                }
 
-                        // 3-dot menu or star indicator
-                        if (isHovered || isSelected || menuExpanded) {
-                            Box {
-                                IconButton(
-                                    onClick = { menuExpanded = true },
-                                    modifier = Modifier.size(24.dp).handCursor()
-                                ) {
+                // Context action item
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(12.dp))
+                        .clickable { showContextDialog = true }
+                        .handCursor()
+                        .padding(horizontal = 8.dp, vertical = 13.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(14.dp),
+                ) {
+                    Icon(
+                        imageVector = MaxOutlineIcons.Context,
+                        contentDescription = null,
+                        tint = MaxColors.Text,
+                        modifier = Modifier.size(22.dp),
+                    )
+                    Text(
+                        text = "Context",
+                        style = MaterialTheme.typography.bodyLarge.copy(fontSize = 16.sp),
+                        color = MaxColors.Text,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+
+                // Chats label
+                MaxSectionLabel(text = "Chats")
+
+                // Scrollable chat list (single line with ellipsis)
+                val displayConversations = remember(state.savedConversations) {
+                    state.savedConversations.filter { !it.isHeartbeat }
+                }
+
+                LazyColumn(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                ) {
+                    if (displayConversations.isEmpty()) {
+                        item(key = "empty_chats") {
+                            Text(
+                                text = "No chats yet",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaxColors.Muted,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 12.dp),
+                            )
+                        }
+                    } else {
+                        items(displayConversations, key = { it.id }) { conv ->
+                            val isSelected = conv.id == currentConversationId
+                            var isHovered by remember { mutableStateOf(false) }
+                            var menuExpanded by remember { mutableStateOf(false) }
+
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .background(
+                                        when {
+                                            isSelected -> MaxColors.Card
+                                            isHovered -> MaxColors.Card.copy(alpha = 0.6f)
+                                            else -> Color.Transparent
+                                        },
+                                    )
+                                    .platformHover(
+                                        onEnter = { isHovered = true },
+                                        onExit = { isHovered = false },
+                                    )
+                                    .combinedClickable(
+                                        onClick = {
+                                            state.actions.loadConversation(conv.id)
+                                            onConversationClicked(conv.id)
+                                        },
+                                        onLongClick = { menuExpanded = true },
+                                    )
+                                    .handCursor()
+                                    .padding(horizontal = 8.dp, vertical = 13.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                if (conv.isStarred) {
                                     Icon(
-                                        imageVector = Icons.Default.MoreVert,
-                                        contentDescription = "Options",
-                                        tint = scheme.onSurfaceVariant,
-                                        modifier = Modifier.size(16.dp)
+                                        imageVector = MaxOutlineIcons.Star,
+                                        contentDescription = "Starred",
+                                        tint = MaxColors.Accent,
+                                        modifier = Modifier.size(16.dp),
                                     )
                                 }
+                                Text(
+                                    text = conv.title.ifBlank { "New chat" },
+                                    style = MaterialTheme.typography.bodyLarge.copy(fontSize = 16.sp),
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    color = MaxColors.Text,
+                                    modifier = Modifier.weight(1f),
+                                )
 
-                                DropdownMenu(
-                                    expanded = menuExpanded,
-                                    onDismissRequest = { menuExpanded = false },
-                                    shape = RoundedCornerShape(12.dp)
-                                ) {
-                                    DropdownMenuItem(
-                                        text = { Text("Rename", fontSize = 13.sp) },
-                                        leadingIcon = { Icon(Icons.Default.Edit, null, modifier = Modifier.size(16.dp)) },
-                                        onClick = {
-                                            menuExpanded = false
-                                            renameText = conv.title
-                                            showRenameDialogForId = conv.id
-                                        },
-                                        modifier = Modifier.handCursor()
-                                    )
-                                    DropdownMenuItem(
-                                        text = { Text(if (conv.isStarred) "Unstar" else "Star", fontSize = 13.sp) },
-                                        leadingIcon = { Icon(if (conv.isStarred) Icons.Default.StarOutline else Icons.Default.Star, null, modifier = Modifier.size(16.dp)) },
-                                        onClick = {
-                                            menuExpanded = false
-                                            state.actions.toggleStarConversation(conv.id)
-                                        },
-                                        modifier = Modifier.handCursor()
-                                    )
-                                    DropdownMenuItem(
-                                        text = { Text("Delete", fontSize = 13.sp, color = MaterialTheme.colorScheme.error) },
-                                        leadingIcon = { Icon(Icons.Default.Delete, null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(16.dp)) },
-                                        onClick = {
-                                            menuExpanded = false
-                                            showDeleteConfirmationForId = conv.id
-                                        },
-                                        modifier = Modifier.handCursor()
-                                    )
+                                if (isHovered || isSelected || menuExpanded) {
+                                    Box {
+                                        IconButton(
+                                            onClick = { menuExpanded = true },
+                                            modifier = Modifier.size(28.dp).handCursor(),
+                                        ) {
+                                            Icon(
+                                                imageVector = MaxOutlineIcons.MoreVertical,
+                                                contentDescription = "Chat options",
+                                                tint = MaxColors.Muted,
+                                                modifier = Modifier.size(18.dp),
+                                            )
+                                        }
+
+                                        DropdownMenu(
+                                            expanded = menuExpanded,
+                                            onDismissRequest = { menuExpanded = false },
+                                            shape = RoundedCornerShape(MaxRadii.Card),
+                                            containerColor = MaxColors.Card,
+                                            tonalElevation = 0.dp,
+                                            shadowElevation = 0.dp,
+                                        ) {
+                                            DropdownMenuItem(
+                                                text = { Text("Rename", style = MaterialTheme.typography.bodyMedium, color = MaxColors.Text) },
+                                                leadingIcon = { Icon(MaxOutlineIcons.Edit, null, modifier = Modifier.size(18.dp), tint = MaxColors.Text) },
+                                                onClick = {
+                                                    menuExpanded = false
+                                                    renameText = conv.title
+                                                    showRenameDialogForId = conv.id
+                                                },
+                                                modifier = Modifier.handCursor(),
+                                            )
+                                            DropdownMenuItem(
+                                                text = { Text(if (conv.isStarred) "Unstar" else "Star", style = MaterialTheme.typography.bodyMedium, color = MaxColors.Text) },
+                                                leadingIcon = { Icon(MaxOutlineIcons.Star, null, modifier = Modifier.size(18.dp), tint = if (conv.isStarred) MaxColors.Accent else MaxColors.Text) },
+                                                onClick = {
+                                                    menuExpanded = false
+                                                    state.actions.toggleStarConversation(conv.id)
+                                                },
+                                                modifier = Modifier.handCursor(),
+                                            )
+                                            DropdownMenuItem(
+                                                text = { Text("Delete", style = MaterialTheme.typography.bodyMedium, color = MaxColors.Error) },
+                                                leadingIcon = { Icon(MaxOutlineIcons.Trash, null, tint = MaxColors.Error, modifier = Modifier.size(18.dp)) },
+                                                onClick = {
+                                                    menuExpanded = false
+                                                    showDeleteConfirmationForId = conv.id
+                                                },
+                                                modifier = Modifier.handCursor(),
+                                            )
+                                        }
+                                    }
                                 }
                             }
                         }
                     }
                 }
-            }
 
+                Spacer(Modifier.height(8.dp))
 
-
-            // Notifications row
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(8.dp))
-                    .clickable { onNavigateToNotifications() }
-                    .handCursor()
-                    .padding(horizontal = 8.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Notifications,
-                    contentDescription = null,
-                    tint = scheme.onSurfaceVariant,
-                    modifier = Modifier.size(18.dp)
-                )
-                Spacer(Modifier.width(8.dp))
-                Text(
-                    text = "Notifications",
-                    fontSize = 13.sp,
-                    color = scheme.onSurface
-                )
-                val unreadCount = state.appNotifications.count { !it.isRead }
-                if (unreadCount > 0) {
-                    Spacer(Modifier.weight(1f))
-                    Box(
-                        modifier = Modifier
-                            .background(Color(0xFF2196F3), RoundedCornerShape(10.dp))
-                            .padding(horizontal = 6.dp, vertical = 2.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = unreadCount.toString(),
-                            color = Color.White,
-                            fontSize = 10.sp,
-                            fontWeight = FontWeight.Bold
-                        )
+                // Notifications item (fixed above footer)
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(12.dp))
+                        .clickable { onNavigateToNotifications() }
+                        .handCursor()
+                        .padding(horizontal = 8.dp, vertical = 13.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(14.dp),
+                ) {
+                    Icon(
+                        imageVector = MaxOutlineIcons.Bell,
+                        contentDescription = null,
+                        tint = MaxColors.Text,
+                        modifier = Modifier.size(22.dp),
+                    )
+                    Text(
+                        text = "Notifications",
+                        style = MaterialTheme.typography.bodyLarge.copy(fontSize = 16.sp),
+                        color = MaxColors.Text,
+                        modifier = Modifier.weight(1f),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    val unreadCount = state.appNotifications.count { !it.isRead }
+                    if (unreadCount > 0) {
+                        Box(
+                            modifier = Modifier
+                                .clip(CircleShape)
+                                .background(MaxColors.Accent, CircleShape)
+                                .padding(horizontal = 8.dp, vertical = 2.dp),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(
+                                text = if (unreadCount > 99) "99+" else unreadCount.toString(),
+                                color = MaxColors.Background,
+                                style = MaterialTheme.typography.labelSmall.copy(
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.Medium,
+                                ),
+                            )
+                        }
                     }
+                }
+
+                Spacer(Modifier.height(8.dp))
+
+                // Fixed footer: hairline divider, Settings round icon button, "New chat" pill
+                HorizontalDivider(color = MaxColors.Outline, thickness = 1.dp)
+                Spacer(Modifier.height(16.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    MaxRoundIconButton(
+                        icon = MaxOutlineIcons.Settings,
+                        contentDescription = "Settings",
+                        onClick = onNavigateToSettings,
+                    )
+
+                    MaxPillButton(
+                        text = "New chat",
+                        icon = MaxOutlineIcons.Plus,
+                        onClick = {
+                            state.actions.startNewChat()
+                            onNewChatClicked()
+                        },
+                    )
                 }
             }
 
-            // Settings row
-            Row(
+            // Hairline right edge divider
+            Box(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(8.dp))
-                    .clickable { onNavigateToSettings() }
-                    .handCursor()
-                    .padding(horizontal = 8.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Settings,
-                    contentDescription = null,
-                    tint = scheme.onSurfaceVariant,
-                    modifier = Modifier.size(18.dp)
-                )
-                Spacer(Modifier.width(8.dp))
-                Text(
-                    text = "Settings",
-                    fontSize = 13.sp,
-                    color = scheme.onSurface
-                )
-            }
+                    .width(1.dp)
+                    .fillMaxHeight()
+                    .background(MaxColors.Outline),
+            )
         }
     }
 
     // Rename Dialog
-    if (showRenameDialogForId != null) {
-        val targetId = showRenameDialogForId!!
+    showRenameDialogForId?.let { targetId ->
         AlertDialog(
             onDismissRequest = { showRenameDialogForId = null },
+            containerColor = MaxColors.Card,
+            titleContentColor = MaxColors.Text,
+            textContentColor = MaxColors.Text,
+            tonalElevation = 0.dp,
             title = { Text("Rename Chat", style = MaterialTheme.typography.titleMedium) },
             text = {
-                OutlinedTextField(
+                MaxOutlinedTextField(
                     value = renameText,
                     onValueChange = { renameText = it },
                     singleLine = true,
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth(),
                 )
             },
             confirmButton = {
-                Button(shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp), 
+                Button(
+                    shape = CircleShape,
+                    enabled = renameText.isNotBlank(),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaxColors.Text,
+                        contentColor = MaxColors.Background,
+                    ),
                     onClick = {
-                        state.actions.renameConversation(targetId, renameText)
+                        state.actions.renameConversation(targetId, renameText.trim())
                         showRenameDialogForId = null
                     },
-                    modifier = Modifier.handCursor()
+                    modifier = Modifier.handCursor(),
                 ) {
                     Text("Save")
                 }
             },
             dismissButton = {
-                TextButton(shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp), 
+                TextButton(
+                    shape = CircleShape,
                     onClick = { showRenameDialogForId = null },
-                    modifier = Modifier.handCursor()
+                    modifier = Modifier.handCursor(),
                 ) {
-                    Text("Cancel")
+                    Text("Cancel", color = MaxColors.Muted)
                 }
             },
-            shape = RoundedCornerShape(16.dp)
+            shape = RoundedCornerShape(MaxRadii.Card),
         )
     }
 
     // Delete Confirmation Dialog
-    if (showDeleteConfirmationForId != null) {
-        val targetId = showDeleteConfirmationForId!!
+    showDeleteConfirmationForId?.let { targetId ->
         AlertDialog(
             onDismissRequest = { showDeleteConfirmationForId = null },
+            containerColor = MaxColors.Card,
+            titleContentColor = MaxColors.Text,
+            textContentColor = MaxColors.Muted,
+            tonalElevation = 0.dp,
             title = { Text("Delete Chat", style = MaterialTheme.typography.titleMedium) },
             text = { Text("Are you sure you want to delete this chat? This action cannot be undone.") },
             confirmButton = {
-                Button(shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp), 
+                Button(
+                    shape = CircleShape,
                     onClick = {
                         state.actions.deleteConversation(targetId)
                         showDeleteConfirmationForId = null
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
-                    modifier = Modifier.handCursor()
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaxColors.Error,
+                        contentColor = MaxColors.Background,
+                    ),
+                    modifier = Modifier.handCursor(),
                 ) {
-                    Text("Delete", color = MaterialTheme.colorScheme.onError)
+                    Text("Delete")
                 }
             },
             dismissButton = {
-                TextButton(shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp), 
+                TextButton(
+                    shape = CircleShape,
                     onClick = { showDeleteConfirmationForId = null },
-                    modifier = Modifier.handCursor()
+                    modifier = Modifier.handCursor(),
                 ) {
-                    Text("Cancel")
+                    Text("Cancel", color = MaxColors.Muted)
                 }
             },
-            shape = RoundedCornerShape(16.dp)
+            shape = RoundedCornerShape(MaxRadii.Card),
         )
     }
 
     if (showContextDialog) {
         ContextSettingsDialog(
-            onDismissRequest = { showContextDialog = false }
+            onDismissRequest = { showContextDialog = false },
         )
     }
 }
 
 @Composable
 private fun ContextSettingsDialog(
-    onDismissRequest: () -> Unit
+    onDismissRequest: () -> Unit,
 ) {
-    val dataRepository = koinInject<com.inspiredandroid.max.data.DataRepository>()
+    val dataRepository = koinInject<DataRepository>()
     val contextFiles by dataRepository.contextFiles.collectAsStateWithLifecycle()
     val referencedIds by dataRepository.referencedConversationIds.collectAsStateWithLifecycle()
     val savedConversations by dataRepository.savedConversations.collectAsStateWithLifecycle()
@@ -426,11 +485,15 @@ private fun ContextSettingsDialog(
 
     AlertDialog(
         onDismissRequest = onDismissRequest,
+        containerColor = MaxColors.Card,
+        titleContentColor = MaxColors.Text,
+        textContentColor = MaxColors.Text,
+        tonalElevation = 0.dp,
         title = {
             Text(
                 text = "Context Settings",
                 style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onBackground
+                color = MaxColors.Text,
             )
         },
         text = {
@@ -438,28 +501,34 @@ private fun ContextSettingsDialog(
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(max = 400.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
+                verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
-                // Section 1: Custom/External Context Files
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(
-                            text = "External Context Files & Info",
+                            text = "External Context Files",
                             style = MaterialTheme.typography.titleSmall,
-                            color = MaterialTheme.colorScheme.onBackground
+                            color = MaxColors.Text,
+                            modifier = Modifier.weight(1f),
                         )
-                        Button(shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp), 
+                        Spacer(Modifier.width(8.dp))
+                        Button(
+                            shape = CircleShape,
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = MaxColors.Text,
+                                contentColor = MaxColors.Background,
+                            ),
                             onClick = { contextFilePicker.launch() },
                             modifier = Modifier.handCursor(),
-                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)
+                            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
                         ) {
-                            Icon(Icons.Default.Add, null, modifier = Modifier.size(16.dp))
+                            Icon(MaxOutlineIcons.Plus, null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(4.dp))
-                            Text("Add File", fontSize = 12.sp)
+                            Text("Add File", style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium))
                         }
                     }
 
@@ -467,40 +536,40 @@ private fun ContextSettingsDialog(
                         Text(
                             text = "No custom context files added.",
                             style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = MaxColors.Muted,
                         )
                     } else {
                         LazyColumn(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .heightIn(max = 120.dp)
-                                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(8.dp))
+                                .border(BorderStroke(1.dp, MaxColors.Outline), RoundedCornerShape(MaxRadii.Field))
                                 .padding(8.dp),
-                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                            verticalArrangement = Arrangement.spacedBy(4.dp),
                         ) {
-                            items(contextFiles) { file ->
+                            items(contextFiles, key = { it.name }) { file ->
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically
+                                    verticalAlignment = Alignment.CenterVertically,
                                 ) {
                                     Text(
                                         text = file.name,
                                         style = MaterialTheme.typography.bodyMedium,
-                                        color = MaterialTheme.colorScheme.onSurface,
+                                        color = MaxColors.Text,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis,
-                                        modifier = Modifier.weight(1f)
+                                        modifier = Modifier.weight(1f),
                                     )
                                     IconButton(
                                         onClick = { dataRepository.removeContextFile(file.name) },
-                                        modifier = Modifier.size(24.dp).handCursor()
+                                        modifier = Modifier.size(28.dp).handCursor(),
                                     ) {
                                         Icon(
-                                            imageVector = Icons.Default.Delete,
+                                            imageVector = MaxOutlineIcons.Trash,
                                             contentDescription = "Remove file",
-                                            tint = MaterialTheme.colorScheme.error,
-                                            modifier = Modifier.size(16.dp)
+                                            tint = MaxColors.Error,
+                                            modifier = Modifier.size(16.dp),
                                         )
                                     }
                                 }
@@ -509,14 +578,13 @@ private fun ContextSettingsDialog(
                     }
                 }
 
-                Divider(color = MaterialTheme.colorScheme.outlineVariant)
+                HorizontalDivider(color = MaxColors.Outline)
 
-                // Section 2: Reference Other Chats
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
-                        text = "Referenced Chats in Context",
+                        text = "Referenced Chats",
                         style = MaterialTheme.typography.titleSmall,
-                        color = MaterialTheme.colorScheme.onBackground
+                        color = MaxColors.Text,
                     )
 
                     val otherConversations = remember(savedConversations, currentConversationId) {
@@ -527,18 +595,18 @@ private fun ContextSettingsDialog(
                         Text(
                             text = "No other active conversations available.",
                             style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = MaxColors.Muted,
                         )
                     } else {
                         LazyColumn(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .heightIn(max = 160.dp)
-                                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(8.dp))
+                                .border(BorderStroke(1.dp, MaxColors.Outline), RoundedCornerShape(MaxRadii.Field))
                                 .padding(8.dp),
-                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                            verticalArrangement = Arrangement.spacedBy(4.dp),
                         ) {
-                            items(otherConversations) { conv ->
+                            items(otherConversations, key = { it.id }) { conv ->
                                 val isChecked = referencedIds.contains(conv.id)
                                 Row(
                                     modifier = Modifier
@@ -546,20 +614,25 @@ private fun ContextSettingsDialog(
                                         .clickable { dataRepository.toggleReferencedConversation(conv.id) }
                                         .handCursor()
                                         .padding(vertical = 4.dp),
-                                    verticalAlignment = Alignment.CenterVertically
+                                    verticalAlignment = Alignment.CenterVertically,
                                 ) {
                                     Checkbox(
                                         checked = isChecked,
                                         onCheckedChange = { dataRepository.toggleReferencedConversation(conv.id) },
-                                        modifier = Modifier.size(24.dp)
+                                        modifier = Modifier.size(24.dp),
+                                        colors = CheckboxDefaults.colors(
+                                            checkedColor = MaxColors.Accent,
+                                            uncheckedColor = MaxColors.Muted,
+                                            checkmarkColor = MaxColors.Background,
+                                        ),
                                     )
                                     Spacer(Modifier.width(8.dp))
                                     Text(
                                         text = conv.title.ifEmpty { "Untitled Chat" },
                                         style = MaterialTheme.typography.bodyMedium,
-                                        color = MaterialTheme.colorScheme.onSurface,
+                                        color = MaxColors.Text,
                                         maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
+                                        overflow = TextOverflow.Ellipsis,
                                     )
                                 }
                             }
@@ -569,45 +642,18 @@ private fun ContextSettingsDialog(
             }
         },
         confirmButton = {
-            Button(shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp), 
+            Button(
+                shape = CircleShape,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaxColors.Text,
+                    contentColor = MaxColors.Background,
+                ),
                 onClick = onDismissRequest,
-                modifier = Modifier.handCursor()
+                modifier = Modifier.handCursor(),
             ) {
                 Text("Done")
             }
         },
-        shape = RoundedCornerShape(16.dp)
+        shape = RoundedCornerShape(MaxRadii.Card),
     )
-}
-
-@Composable
-private fun SidebarActionButton(
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    label: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val scheme = MaterialTheme.colorScheme
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(8.dp))
-            .clickable { onClick() }
-            .handCursor()
-            .padding(horizontal = 8.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = scheme.onSurfaceVariant,
-            modifier = Modifier.size(18.dp)
-        )
-        Spacer(Modifier.width(8.dp))
-        Text(
-            text = label,
-            fontSize = 13.sp,
-            color = scheme.onSurface
-        )
-    }
 }

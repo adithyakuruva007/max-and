@@ -3,46 +3,22 @@ package com.inspiredandroid.max.ui.chat.composables
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.defaultMinSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Dns
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.IconToggleButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.inspiredandroid.max.ui.MaxColors
 import com.inspiredandroid.max.ui.chat.ChatActions
-import com.inspiredandroid.max.ui.handCursor
-import androidx.compose.material.icons.filled.Menu
-import androidx.compose.material3.Text
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.padding
+import com.inspiredandroid.max.ui.components.MaxRoundIconButton
+import com.inspiredandroid.max.ui.components.MaxTopBar
+import com.inspiredandroid.max.ui.icons.MaxOutlineIcons
 import max.composeapp.generated.resources.Res
-import max.composeapp.generated.resources.chat_history_content_description
-import max.composeapp.generated.resources.ic_add
-import max.composeapp.generated.resources.ic_history
-import max.composeapp.generated.resources.ic_settings
-import max.composeapp.generated.resources.ic_volume_off
-import max.composeapp.generated.resources.ic_volume_up
-import max.composeapp.generated.resources.new_chat_content_description
 import max.composeapp.generated.resources.sandbox_content_description
-import max.composeapp.generated.resources.settings_content_description
-import max.composeapp.generated.resources.toggle_speech_output_content_description
-import nl.marc_apps.tts.TextToSpeechInstance
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.resources.vectorResource
 
 @Composable
 internal fun TopBar(
@@ -50,6 +26,7 @@ internal fun TopBar(
     isChatHistoryEmpty: Boolean,
     hasSavedConversations: Boolean,
     onNavigateToSettings: () -> Unit,
+    onNavigateToServices: () -> Unit = onNavigateToSettings,
     isSandboxAvailable: Boolean,
     isSandboxOpen: Boolean,
     isShellExecuting: Boolean,
@@ -60,89 +37,71 @@ internal fun TopBar(
     isSidebarExpanded: Boolean = true,
     conversationTitle: String = "",
 ) {
-    val scheme = MaterialTheme.colorScheme
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .defaultMinSize(minHeight = 16.dp)
-            .padding(horizontal = 8.dp, vertical = 2.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        // Sidebar Toggle Menu Icon (Left)
-        if (!isSidebarExpanded) {
-            IconButton(
-                onClick = onToggleSidebar,
-                modifier = Modifier
-                    .handCursor()
-                    .align(Alignment.Top)
-                    .padding(start = 2.dp, top = 2.dp)
-                    .size(32.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Menu,
-                    contentDescription = "Expand sidebar",
-                    tint = scheme.onBackground,
-                    modifier = Modifier.size(20.dp)
+    val title = if (isChatHistoryEmpty || conversationTitle.isBlank()) "Max" else conversationTitle
+
+    MaxTopBar(
+        title = title,
+        titleHorizontalPadding = if (isSandboxAvailable) 112.dp else 60.dp,
+        leading = if (!isSidebarExpanded) {
+            {
+                MaxRoundIconButton(
+                    icon = MaxOutlineIcons.Menu,
+                    contentDescription = "Open sidebar",
+                    onClick = onToggleSidebar,
                 )
             }
-            Spacer(Modifier.width(8.dp))
-        }
-
-        // Sandbox/Terminal Toggle Button
-        SandboxToggleButton(
-            isSandboxAvailable = isSandboxAvailable,
-            isSandboxOpen = isSandboxOpen,
-            isShellExecuting = isShellExecuting,
-            onToggleSandbox = onToggleSandbox
-        )
-
-        Spacer(Modifier.width(8.dp))
-
-
-        Spacer(Modifier.weight(1f))
-    }
+        } else {
+            null
+        },
+        trailing = {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                if (isSandboxAvailable) {
+                    SandboxToggleButton(
+                        isSandboxOpen = isSandboxOpen,
+                        isShellExecuting = isShellExecuting,
+                        onToggleSandbox = onToggleSandbox,
+                    )
+                }
+                MaxRoundIconButton(
+                    icon = MaxOutlineIcons.Services,
+                    contentDescription = "Services",
+                    onClick = onNavigateToServices,
+                )
+            }
+        },
+    )
 }
 
 @Composable
 private fun SandboxToggleButton(
-    isSandboxAvailable: Boolean,
     isSandboxOpen: Boolean,
     isShellExecuting: Boolean,
     onToggleSandbox: () -> Unit,
 ) {
-    if (!isSandboxAvailable) return
     val flashAlpha = remember { Animatable(0f) }
     LaunchedEffect(isShellExecuting) {
         if (isShellExecuting) {
-            flashAlpha.snapTo(0.4f)
+            flashAlpha.snapTo(0.25f)
             flashAlpha.animateTo(
                 targetValue = 0f,
                 animationSpec = tween(durationMillis = 800, easing = FastOutSlowInEasing),
             )
         }
     }
-    val primary = MaterialTheme.colorScheme.primary
-    val checkedContainer = primary.copy(alpha = 0.2f)
-    val flashContainer = primary.copy(alpha = flashAlpha.value)
-    IconToggleButton(
-        checked = isSandboxOpen,
-        onCheckedChange = { onToggleSandbox() },
-        modifier = Modifier.size(32.dp).handCursor(),
-        colors = IconButtonDefaults.iconToggleButtonColors(
-            containerColor = flashContainer,
-            checkedContainerColor = if (flashAlpha.value > 0f) flashContainer else checkedContainer,
-            checkedContentColor = MaterialTheme.colorScheme.primary,
-        ),
-    ) {
-        Icon(
-            imageVector = Icons.Filled.Dns,
-            contentDescription = stringResource(Res.string.sandbox_content_description),
-            tint = if (isSandboxOpen) {
-                MaterialTheme.colorScheme.primary
-            } else {
-                MaterialTheme.colorScheme.onBackground
-            },
-            modifier = Modifier.size(20.dp),
-        )
-    }
+    val isActive = isSandboxOpen || flashAlpha.value > 0f
+    MaxRoundIconButton(
+        icon = MaxOutlineIcons.Sandbox,
+        contentDescription = stringResource(Res.string.sandbox_content_description),
+        onClick = onToggleSandbox,
+        tint = if (isActive) MaxColors.Accent else MaxColors.Text,
+        borderColor = if (isActive) MaxColors.Accent else MaxColors.Outline,
+        containerColor = if (flashAlpha.value > 0f) {
+            MaxColors.Accent.copy(alpha = flashAlpha.value)
+        } else {
+            androidx.compose.ui.graphics.Color.Transparent
+        },
+    )
 }

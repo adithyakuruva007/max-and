@@ -149,7 +149,7 @@ private fun PendingSmsBanner(
                         horizontalArrangement = Arrangement.End,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        TextButton(shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp), onClick = onSend) {
+                        TextButton(shape = androidx.compose.foundation.shape.CircleShape, onClick = onSend) {
                             Text(stringResource(Res.string.sms_draft_banner_send))
                         }
                     }

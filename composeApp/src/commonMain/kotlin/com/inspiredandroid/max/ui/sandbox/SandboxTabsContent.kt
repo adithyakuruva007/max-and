@@ -87,9 +87,10 @@ internal fun SandboxTabsContent(
                         Surface(
                             modifier = Modifier.fillMaxWidth()
                                 .padding(bottom = 6.dp).weight(1f),
-                            shape = RoundedCornerShape(12.dp),
+                            shape = RoundedCornerShape(20.dp),
                             color = TerminalDarkBg,
-                            tonalElevation = 2.dp,
+                            shadowElevation = 0.dp,
+                            tonalElevation = 0.dp,
                         ) {
                             TerminalContent(
                                 sandboxController = sandboxController,
@@ -143,7 +144,7 @@ internal fun SandboxTabsContent(
 
                 if (!sandboxState.isWorking) {
                     Spacer(Modifier.height(8.dp))
-                    Button(shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp), onClick = onSetupSandbox, modifier = Modifier.handCursor()) {
+                    Button(shape = androidx.compose.foundation.shape.CircleShape, onClick = onSetupSandbox, modifier = Modifier.handCursor()) {
                         Text(stringResource(Res.string.settings_sandbox_install))
                     }
                 }
@@ -257,7 +258,7 @@ internal fun SandboxProgressRow(progress: Float?, statusText: String, onCancel: 
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        TextButton(shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp), onClick = onCancel, modifier = Modifier.handCursor()) {
+        TextButton(shape = androidx.compose.foundation.shape.CircleShape, onClick = onCancel, modifier = Modifier.handCursor()) {
             Text(stringResource(Res.string.settings_sandbox_cancel))
         }
     }

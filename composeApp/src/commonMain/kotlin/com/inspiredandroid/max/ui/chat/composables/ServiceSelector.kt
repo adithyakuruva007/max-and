@@ -1,12 +1,15 @@
 package com.inspiredandroid.max.ui.chat.composables
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -30,44 +33,64 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupPositionProvider
 import androidx.compose.ui.window.PopupProperties
 import com.inspiredandroid.max.data.ServiceEntry
+import com.inspiredandroid.max.ui.MaxColors
+import com.inspiredandroid.max.ui.MaxRadii
 import com.inspiredandroid.max.ui.handCursor
-import com.inspiredandroid.max.ui.maxIconButtonSurface
+import com.inspiredandroid.max.ui.icons.MaxOutlineIcons
 import kotlinx.collections.immutable.ImmutableList
 import org.jetbrains.compose.resources.vectorResource
 
+/**
+ * Bare model/service chip matching `.chip` in `max-ui-reference.html`
+ * (40dp height, 14sp text + chevron-down, no border or fill).
+ * Opens the existing service selector popup.
+ */
 @Composable
 internal fun ServiceSelector(
     services: ImmutableList<ServiceEntry>,
     onSelectService: (String) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     if (services.isEmpty()) return
 
     val current = services.first()
     var expanded by remember { mutableStateOf(false) }
 
-    Box {
-        Box(
+    Box(modifier = modifier) {
+        Row(
             modifier = Modifier
-                .size(28.dp)
-                .maxIconButtonSurface(shape = RoundedCornerShape(6.dp))
+                .height(40.dp)
+                .clip(CircleShape)
                 .clickable { expanded = true }
-                .handCursor(),
-            contentAlignment = Alignment.Center,
+                .handCursor()
+                .padding(horizontal = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
+            Text(
+                text = current.serviceName,
+                style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp),
+                color = MaxColors.Text,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.widthIn(max = 160.dp),
+            )
             Icon(
-                imageVector = vectorResource(current.icon),
-                contentDescription = current.serviceName,
-                modifier = Modifier.size(15.dp),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                imageVector = MaxOutlineIcons.ChevronDown,
+                contentDescription = "Select model or service",
+                modifier = Modifier.size(18.dp),
+                tint = MaxColors.Text,
             )
         }
 
@@ -75,22 +98,24 @@ internal fun ServiceSelector(
             val spacingPx = with(LocalDensity.current) { 8.dp.roundToPx() }
             Popup(
                 onDismissRequest = { expanded = false },
-                properties = PopupProperties(focusable = false),
+                properties = PopupProperties(focusable = true),
                 popupPositionProvider = remember(spacingPx) { AnchorAbovePositionProvider(spacingPx) },
             ) {
                 BoxWithConstraints {
-                    val maxMenuHeight = maxHeight - 24.dp // keep a margin from screen edges
+                    val maxMenuHeight = (maxHeight - 24.dp).coerceAtLeast(120.dp)
                     Surface(
-                        shape = RoundedCornerShape(16.dp),
-                        color = MaterialTheme.colorScheme.surface,
-                        tonalElevation = 3.dp,
-                        shadowElevation = 8.dp,
+                        shape = RoundedCornerShape(MaxRadii.Card),
+                        color = MaxColors.Card,
+                        border = BorderStroke(1.dp, MaxColors.Outline),
+                        shadowElevation = 0.dp,
+                        tonalElevation = 0.dp,
                     ) {
                         Column(
                             modifier = Modifier
+                                .widthIn(min = 220.dp, max = 300.dp)
                                 .heightIn(max = maxMenuHeight)
                                 .verticalScroll(rememberScrollState())
-                                .padding(vertical = 4.dp),
+                                .padding(6.dp),
                         ) {
                             services.forEach { entry ->
                                 val isCurrent = entry.instanceId == current.instanceId
@@ -119,25 +144,12 @@ private fun ServiceMenuItem(
     isCurrent: Boolean,
     onClick: () -> Unit,
 ) {
-    val rowBackground = if (isCurrent) {
-        MaterialTheme.colorScheme.primaryContainer
-    } else {
-        Color.Transparent
-    }
-    val textColor = if (isCurrent) {
-        MaterialTheme.colorScheme.onPrimaryContainer
-    } else {
-        MaterialTheme.colorScheme.onSurface
-    }
-    val subTextColor = if (isCurrent) {
-        MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.7f)
-    } else {
-        MaterialTheme.colorScheme.onSurfaceVariant
-    }
+    val rowBackground = if (isCurrent) MaxColors.Background else Color.Transparent
+    val titleColor = if (isCurrent) MaxColors.Accent else MaxColors.Text
+
     Row(
         modifier = Modifier
-            .padding(horizontal = 4.dp)
-            .clip(RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(14.dp))
             .background(rowBackground)
             .clickable(onClick = onClick)
             .handCursor()
@@ -149,22 +161,35 @@ private fun ServiceMenuItem(
             imageVector = vectorResource(entry.icon),
             contentDescription = null,
             modifier = Modifier.size(18.dp),
-            tint = textColor,
+            tint = titleColor,
         )
         Spacer(Modifier.width(12.dp))
-        Column {
+        Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = entry.serviceName,
                 style = MaterialTheme.typography.bodyMedium,
-                color = textColor,
+                color = titleColor,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
             if (entry.modelId.isNotEmpty()) {
                 Text(
                     text = entry.modelId,
                     style = MaterialTheme.typography.bodySmall,
-                    color = subTextColor,
+                    color = MaxColors.Muted,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
+        }
+        if (isCurrent) {
+            Spacer(Modifier.width(8.dp))
+            Icon(
+                imageVector = MaxOutlineIcons.Check,
+                contentDescription = "Selected",
+                modifier = Modifier.size(18.dp),
+                tint = MaxColors.Accent,
+            )
         }
     }
 }

@@ -8,7 +8,6 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -18,6 +17,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -27,22 +27,27 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.selection.DisableSelection
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SuggestionChip
+import androidx.compose.material3.SuggestionChipDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -50,7 +55,6 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.isShiftPressed
 import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalInspectionMode
@@ -59,54 +63,27 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Description
-import androidx.compose.material.icons.filled.Image
-import androidx.compose.material.icons.filled.PhotoCamera
-import androidx.compose.material.icons.filled.Mic
-import androidx.compose.material.icons.filled.ArrowUpward
-import androidx.compose.material.icons.filled.Stop
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.TextFieldDefaults
-import androidx.compose.material3.IconButton
-import androidx.compose.foundation.layout.height
-import com.inspiredandroid.max.rememberPlatformCameraLauncher
-import com.inspiredandroid.max.PlatformCameraLauncher
-import com.inspiredandroid.max.rememberPlatformSpeechRecognizer
 import com.inspiredandroid.max.Platform
 import com.inspiredandroid.max.currentPlatform
 import com.inspiredandroid.max.data.ServiceEntry
 import com.inspiredandroid.max.data.imageExtensions
+import com.inspiredandroid.max.rememberPlatformCameraLauncher
+import com.inspiredandroid.max.rememberPlatformSpeechRecognizer
 import com.inspiredandroid.max.skills.SkillManifest
-import com.inspiredandroid.max.ui.rememberGradientBrush
+import com.inspiredandroid.max.ui.MaxColors
+import com.inspiredandroid.max.ui.MaxRadii
+import com.inspiredandroid.max.ui.components.MaxComposerCard
 import com.inspiredandroid.max.ui.handCursor
-import com.inspiredandroid.max.ui.maxInputSurface
-import com.inspiredandroid.max.ui.maxIconButtonSurface
-import com.inspiredandroid.max.data.AppSettings
-import com.inspiredandroid.max.data.AppColorScheme
-import org.koin.compose.koinInject
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.compose.ui.focus.onFocusChanged
-import com.inspiredandroid.max.ui.outlineTextFieldColors
+import com.inspiredandroid.max.ui.icons.MaxOutlineIcons
 import io.github.vinceglb.filekit.PlatformFile
 import io.github.vinceglb.filekit.dialogs.FileKitType
 import io.github.vinceglb.filekit.dialogs.compose.rememberFilePickerLauncher
 import io.github.vinceglb.filekit.extension
 import io.github.vinceglb.filekit.name
-import max.composeapp.generated.resources.Res
-import max.composeapp.generated.resources.ic_attach
-import max.composeapp.generated.resources.ic_file
-import max.composeapp.generated.resources.ic_image
-import max.composeapp.generated.resources.ic_stop
-import max.composeapp.generated.resources.ic_up
-import max.composeapp.generated.resources.prompt_ask_question
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
-import org.jetbrains.compose.resources.painterResource
-import org.jetbrains.compose.resources.stringResource
+import max.composeapp.generated.resources.Res
+import max.composeapp.generated.resources.ic_up
 import org.jetbrains.compose.resources.vectorResource
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -126,13 +103,7 @@ fun QuestionInput(
     installedSkills: ImmutableList<SkillManifest> = persistentListOf(),
     modifier: Modifier = Modifier,
 ) {
-    val appSettings: AppSettings = koinInject()
-    val gradientBrush = rememberGradientBrush()
-
     Column(modifier = modifier) {
-        // Slash autocomplete: shown when the user is typing the first token and it starts
-        // with `/`. Selecting an entry rewrites the first token to the canonical skill id
-        // so the ViewModel can match it at send time.
         if (installedSkills.isNotEmpty()) {
             val slashQuery = remember(textState.text, textState.selection) {
                 detectSlashQuery(textState.text, textState.selection.start)
@@ -155,7 +126,7 @@ fun QuestionInput(
                         )
                     },
                 )
-                Spacer(Modifier.padding(top = 4.dp))
+                Spacer(Modifier.height(4.dp))
             }
         }
 
@@ -195,28 +166,30 @@ fun QuestionInput(
                 val space = if (currentText.isEmpty() || currentText.endsWith(" ")) "" else " "
                 onTextStateChange(TextFieldValue(currentText + space + result))
             },
-            onListeningChange = { isListening = it }
+            onListeningChange = { isListening = it },
         )
 
         val focusRequester = remember { FocusRequester() }
         var isFocused by remember { mutableStateOf(false) }
+        val hasText = textState.text.isNotBlank()
 
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(start = 12.dp, end = 12.dp, top = 4.dp, bottom = 8.dp)
-                .maxInputSurface(isFocused = isFocused, shape = RoundedCornerShape(24.dp))
+        MaxComposerCard(
+            isFocused = isFocused,
+            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 16.dp),
         ) {
-            // Prompt input text field (transparent)
             TextField(
                 value = textState,
                 onValueChange = onTextStateChange,
-                textStyle = MaterialTheme.typography.bodyMedium,
+                textStyle = MaterialTheme.typography.bodyLarge.copy(
+                    fontSize = 16.sp,
+                    color = MaxColors.Text,
+                ),
                 modifier = Modifier
                     .focusRequester(focusRequester)
                     .onFocusChanged { isFocused = it.isFocused }
                     .fillMaxWidth()
-                    .heightIn(min = 36.dp, max = 100.dp)
+                    .padding(horizontal = 2.dp, vertical = 2.dp)
+                    .heightIn(min = 48.dp, max = 140.dp)
                     .onPreviewKeyEvent { event ->
                         if (currentPlatform !is Platform.Mobile && event.key.keyCode == Key.Enter.keyCode && event.type == KeyEventType.KeyDown) {
                             if (event.isShiftPressed) {
@@ -247,13 +220,15 @@ fun QuestionInput(
                     focusedIndicatorColor = Color.Transparent,
                     unfocusedIndicatorColor = Color.Transparent,
                     disabledIndicatorColor = Color.Transparent,
-                    focusedTextColor = MaterialTheme.colorScheme.onSurface,
-                    unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+                    focusedTextColor = MaxColors.Text,
+                    unfocusedTextColor = MaxColors.Text,
+                    cursorColor = MaxColors.Accent,
                 ),
                 placeholder = {
                     Text(
-                        "Ask Max anything...",
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                        text = "Ask Max anything",
+                        style = MaterialTheme.typography.bodyLarge.copy(fontSize = 16.sp),
+                        color = MaxColors.Muted,
                     )
                 },
                 keyboardActions = if (currentPlatform !is Platform.Mobile) {
@@ -266,32 +241,36 @@ fun QuestionInput(
                 ),
             )
 
-            // FlowRow of attached files (inside the card)
             if (files.isNotEmpty()) {
                 FlowRow(
                     modifier = Modifier
-                        .padding(horizontal = 14.dp, vertical = 4.dp)
+                        .padding(horizontal = 12.dp, vertical = 4.dp)
                         .fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     for (file in files) {
                         val icon = if (file.extension.lowercase() in imageExtensions) {
-                            Res.drawable.ic_image
+                            MaxOutlineIcons.Image
                         } else {
-                            Res.drawable.ic_file
+                            MaxOutlineIcons.File
                         }
                         SuggestionChip(
                             modifier = Modifier.handCursor(),
                             shape = CircleShape,
-                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)),
+                            border = BorderStroke(1.dp, MaxColors.Outline),
+                            colors = SuggestionChipDefaults.suggestionChipColors(
+                                containerColor = MaxColors.Background,
+                                labelColor = MaxColors.Text,
+                                iconContentColor = MaxColors.Text,
+                            ),
                             onClick = { removeFile(file) },
                             icon = {
                                 Icon(
                                     modifier = Modifier.size(16.dp),
-                                    painter = painterResource(icon),
+                                    imageVector = icon,
                                     contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onBackground,
+                                    tint = MaxColors.Text,
                                 )
                             },
                             label = {
@@ -309,131 +288,123 @@ fun QuestionInput(
                 Spacer(Modifier.height(4.dp))
             }
 
-            HorizontalDivider(
-                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.2f),
-                thickness = 1.dp,
-                modifier = Modifier.fillMaxWidth()
-            )
-
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 10.dp, vertical = 6.dp),
-                verticalAlignment = Alignment.CenterVertically
+                    .padding(start = 12.dp, end = 12.dp, bottom = 12.dp, top = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                // Plus button for attachments picker options
+                // Bare '+' attach button (40dp, no circle border)
                 var menuExpanded by remember { mutableStateOf(false) }
                 Box {
                     Box(
                         modifier = Modifier
-                            .size(32.dp)
-                            .maxIconButtonSurface(shape = CircleShape)
+                            .size(40.dp)
+                            .clip(CircleShape)
                             .clickable { menuExpanded = true }
                             .handCursor(),
-                        contentAlignment = Alignment.Center
+                        contentAlignment = Alignment.Center,
                     ) {
                         Icon(
-                            imageVector = Icons.Default.Add,
-                            contentDescription = "Attachment Options",
-                            tint = MaterialTheme.colorScheme.onBackground,
-                            modifier = Modifier.size(18.dp)
+                            imageVector = MaxOutlineIcons.Plus,
+                            contentDescription = "Attach",
+                            tint = MaxColors.Text,
+                            modifier = Modifier.size(22.dp),
                         )
                     }
 
                     DropdownMenu(
                         expanded = menuExpanded,
                         onDismissRequest = { menuExpanded = false },
-                        shape = RoundedCornerShape(16.dp)
+                        shape = RoundedCornerShape(MaxRadii.Card),
+                        containerColor = MaxColors.Card,
+                        tonalElevation = 0.dp,
+                        shadowElevation = 0.dp,
                     ) {
+                        if (allowFileAttachment) {
+                            DropdownMenuItem(
+                                text = { Text("Add files", style = MaterialTheme.typography.bodyMedium, color = MaxColors.Text) },
+                                leadingIcon = { Icon(MaxOutlineIcons.File, null, modifier = Modifier.size(18.dp), tint = MaxColors.Text) },
+                                onClick = {
+                                    menuExpanded = false
+                                    filePickerLauncher?.launch()
+                                },
+                                modifier = Modifier.handCursor(),
+                            )
+                        }
                         DropdownMenuItem(
-                            text = { Text("Add files", fontSize = 13.sp) },
-                            leadingIcon = { Icon(Icons.Default.Description, null, modifier = Modifier.size(16.dp)) },
-                            onClick = {
-                                menuExpanded = false
-                                filePickerLauncher?.launch()
-                            },
-                            modifier = Modifier.handCursor()
-                        )
-                        DropdownMenuItem(
-                            text = { Text("Add photos", fontSize = 13.sp) },
-                            leadingIcon = { Icon(Icons.Default.Image, null, modifier = Modifier.size(16.dp)) },
+                            text = { Text("Add photos", style = MaterialTheme.typography.bodyMedium, color = MaxColors.Text) },
+                            leadingIcon = { Icon(MaxOutlineIcons.Image, null, modifier = Modifier.size(18.dp), tint = MaxColors.Text) },
                             onClick = {
                                 menuExpanded = false
                                 photoPickerLauncher.launch()
                             },
-                            modifier = Modifier.handCursor()
+                            modifier = Modifier.handCursor(),
                         )
                         DropdownMenuItem(
-                            text = { Text("Click a picture", fontSize = 13.sp) },
-                            leadingIcon = { Icon(Icons.Default.PhotoCamera, null, modifier = Modifier.size(16.dp)) },
+                            text = { Text("Click a picture", style = MaterialTheme.typography.bodyMedium, color = MaxColors.Text) },
+                            leadingIcon = { Icon(MaxOutlineIcons.Camera, null, modifier = Modifier.size(18.dp), tint = MaxColors.Text) },
                             onClick = {
                                 menuExpanded = false
                                 cameraPickerLauncher.launch()
                             },
-                            modifier = Modifier.handCursor()
+                            modifier = Modifier.handCursor(),
                         )
-
                     }
                 }
 
-                Spacer(Modifier.width(8.dp))
+                Spacer(Modifier.weight(1f))
 
-                // Service model switcher
-                if (availableServices.size > 1) {
+                // Model / service chip
+                if (availableServices.isNotEmpty()) {
                     ServiceSelector(
                         services = availableServices,
                         onSelectService = onSelectService,
                     )
                 }
 
-                Spacer(Modifier.weight(1f))
-
-                // Microphone Voice Chat Button
-                Box(
-                    modifier = Modifier
-                        .size(32.dp)
-                        .maxIconButtonSurface(shape = CircleShape)
-                        .clickable {
-                            if (isListening) {
-                                speechRecognizer.stopListening()
-                            } else {
-                                speechRecognizer.startListening()
-                            }
-                        }
-                        .handCursor(),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Mic,
-                        contentDescription = "Voice Input",
-                        tint = if (isListening) Color.Red else MaterialTheme.colorScheme.onBackground,
-                        modifier = Modifier.size(18.dp)
-                    )
+                // 48dp round primary action button:
+                // - Stop while loading
+                // - Send when there is text
+                // - Mic when field is empty
+                val actionBg = when {
+                    isListening && !isLoading && !hasText -> MaxColors.Error
+                    else -> MaxColors.Text
+                }
+                val actionIcon = when {
+                    isLoading -> MaxOutlineIcons.Stop
+                    hasText -> MaxOutlineIcons.ArrowUp
+                    else -> MaxOutlineIcons.Mic
+                }
+                val actionContentDescription = when {
+                    isLoading -> "Stop"
+                    hasText -> "Send"
+                    isListening -> "Stop voice input"
+                    else -> "Voice input"
                 }
 
-                Spacer(Modifier.width(8.dp))
-
-                // Upward Send Button or Stop Button (PixelPlayer expressive gradient pill button)
                 Box(
                     modifier = Modifier
-                        .size(34.dp)
+                        .size(48.dp)
                         .clip(CircleShape)
-                        .background(brush = gradientBrush, shape = CircleShape)
+                        .background(actionBg, CircleShape)
                         .handCursor()
                         .clickable {
-                            if (isLoading) {
-                                cancel()
-                            } else {
-                                submitQuestion()
+                            when {
+                                isLoading -> cancel()
+                                hasText -> submitQuestion()
+                                isListening -> speechRecognizer.stopListening()
+                                else -> speechRecognizer.startListening()
                             }
                         },
-                    contentAlignment = Alignment.Center
+                    contentAlignment = Alignment.Center,
                 ) {
                     Icon(
-                        imageVector = if (isLoading) Icons.Default.Stop else Icons.Default.ArrowUpward,
-                        contentDescription = "Send",
-                        modifier = Modifier.size(18.dp),
-                        tint = Color.White
+                        imageVector = actionIcon,
+                        contentDescription = actionContentDescription,
+                        modifier = Modifier.size(22.dp),
+                        tint = MaxColors.Background,
                     )
                 }
             }
@@ -441,18 +412,16 @@ fun QuestionInput(
 
         val inInspection = LocalInspectionMode.current
         LaunchedEffect(Unit) {
-            if (!inInspection) focusRequester.requestFocus()
+            if (!inInspection && currentPlatform !is Platform.Mobile) {
+                focusRequester.requestFocus()
+            }
         }
     }
 }
 
 /**
  * Returns the slash-command query string the user is currently typing, or null if
- * the cursor isn't inside a leading `/<token>`. Examples:
- *  - `"/su"` cursor at 3 → `"su"`
- *  - `"/summarize https://…"` cursor at 4 → `"sum"`
- *  - `"hello /foo"` (slash not at start) → `null`
- *  - `"/foo bar"` cursor at 6 → `null` (cursor past first space)
+ * the cursor isn't inside a leading `/<token>`.
  */
 internal fun detectSlashQuery(text: String, cursor: Int): String? {
     if (!text.startsWith('/')) return null
@@ -463,16 +432,14 @@ internal fun detectSlashQuery(text: String, cursor: Int): String? {
 }
 
 /**
- * Shortens a filename that is too long to display in a chip. Returns the first [maxChars]
- * characters of the base name followed by `…` and the original extension, so the user still
- * recognizes the file type. Short names are returned unchanged.
+ * Shortens a filename that is too long to display in a chip.
  */
 internal fun truncateFileName(name: String, maxChars: Int = 16): String {
     if (name.length <= maxChars) return name
     val dotIndex = name.lastIndexOf('.')
     return if (dotIndex > 0 && dotIndex < name.length - 1) {
         val base = name.substring(0, dotIndex)
-        val ext = name.substring(dotIndex) // includes the dot
+        val ext = name.substring(dotIndex)
         val keep = (maxChars - ext.length - 1).coerceAtLeast(1)
         "${base.take(keep)}…$ext"
     } else {
@@ -487,7 +454,6 @@ internal fun TrailingIcon(
     modifier: Modifier = Modifier,
     isPulsing: Boolean = false,
 ) {
-    val gradientBrush = rememberGradientBrush()
     val pulseModifier = if (isPulsing) {
         val infiniteTransition = rememberInfiniteTransition()
         val pulseScale by infiniteTransition.animateFloat(
@@ -516,20 +482,18 @@ internal fun TrailingIcon(
     }
     Box(
         modifier = modifier
-            .size(42.dp)
-            .clip(RoundedCornerShape(8.dp))
-            .background(color = MaterialTheme.colorScheme.primary, RoundedCornerShape(8.dp))
+            .size(48.dp)
+            .clip(CircleShape)
+            .background(color = MaxColors.Text, shape = CircleShape)
             .handCursor()
-            .clickable {
-                onClick()
-            },
+            .clickable { onClick() },
         contentAlignment = Alignment.Center,
     ) {
         Icon(
             vectorResource(icon),
-            modifier = Modifier.size(32.dp).then(pulseModifier),
+            modifier = Modifier.size(22.dp).then(pulseModifier),
             contentDescription = null,
-            tint = Color.White,
+            tint = MaxColors.Background,
         )
     }
 }
@@ -539,19 +503,19 @@ internal fun CircleIconButton(
     icon: ImageVector,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    tint: Color = MaterialTheme.colorScheme.onSurfaceVariant,
+    tint: Color = MaxColors.Text,
 ) {
     Box(
         modifier = modifier
-            .size(42.dp)
-            .maxIconButtonSurface(shape = RoundedCornerShape(8.dp))
+            .size(48.dp)
+            .clip(CircleShape)
             .clickable { onClick() }
             .handCursor(),
         contentAlignment = Alignment.Center,
     ) {
         Icon(
             imageVector = icon,
-            modifier = Modifier.size(24.dp),
+            modifier = Modifier.size(22.dp),
             contentDescription = null,
             tint = tint,
         )

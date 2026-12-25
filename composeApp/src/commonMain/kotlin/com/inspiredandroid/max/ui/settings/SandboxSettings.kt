@@ -97,16 +97,16 @@ internal fun SandboxSettingsCard(
             Spacer(Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (!sandboxState.sandboxReady) {
-                    Button(shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp), onClick = onSetupSandbox, modifier = Modifier.handCursor()) {
+                    Button(shape = androidx.compose.foundation.shape.CircleShape, onClick = onSetupSandbox, modifier = Modifier.handCursor()) {
                         Text(stringResource(Res.string.settings_sandbox_install))
                     }
                 } else {
                     if (!sandboxState.sandboxPackagesInstalled) {
-                        OutlinedButton(shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp), onClick = onInstallPackages, modifier = Modifier.handCursor()) {
+                        OutlinedButton(shape = androidx.compose.foundation.shape.CircleShape, onClick = onInstallPackages, modifier = Modifier.handCursor()) {
                             Text(stringResource(Res.string.settings_sandbox_install_packages))
                         }
                     }
-                    OutlinedButton(shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp), onClick = { showResetDialog = true }, modifier = Modifier.handCursor()) {
+                    OutlinedButton(shape = androidx.compose.foundation.shape.CircleShape, onClick = { showResetDialog = true }, modifier = Modifier.handCursor()) {
                         Text(stringResource(Res.string.settings_sandbox_uninstall))
                     }
                 }
@@ -120,7 +120,7 @@ internal fun SandboxSettingsCard(
             title = { Text(stringResource(Res.string.settings_sandbox_uninstall)) },
             text = { Text(stringResource(Res.string.settings_sandbox_uninstall_confirm)) },
             confirmButton = {
-                TextButton(shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp), 
+                TextButton(shape = androidx.compose.foundation.shape.CircleShape,
                     onClick = {
                         showResetDialog = false
                         onResetSandbox()
@@ -131,7 +131,7 @@ internal fun SandboxSettingsCard(
                 }
             },
             dismissButton = {
-                TextButton(shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp), 
+                TextButton(shape = androidx.compose.foundation.shape.CircleShape,
                     onClick = { showResetDialog = false },
                     modifier = Modifier.handCursor(),
                 ) {

@@ -222,10 +222,10 @@ private fun ColorSchemePicker(
     onChangeColorScheme: (AppColorScheme) -> Unit,
 ) {
     val options = listOf(
-        AppColorScheme.PixelPlayer to "PixelPlayer (Electric Blue & Dark Black)",
-        AppColorScheme.Claymorphism to "Claymorphism (Dark Accent)",
+        AppColorScheme.PixelPlayer to "Max Reference (Graphite & Amber)",
+        AppColorScheme.Claymorphism to "Max Reference (Flat Dark)",
     )
-    val selectedLabel = options.firstOrNull { it.first == colorScheme }?.second ?: "PixelPlayer (Electric Blue & Dark Black)"
+    val selectedLabel = options.firstOrNull { it.first == colorScheme }?.second ?: "Max Reference (Graphite & Amber)"
     var expanded by remember { mutableStateOf(false) }
 
     Column(modifier = Modifier.fillMaxWidth()) {

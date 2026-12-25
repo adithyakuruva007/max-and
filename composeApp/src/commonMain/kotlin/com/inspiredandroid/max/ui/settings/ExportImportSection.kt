@@ -146,7 +146,7 @@ internal fun ExportImportSection(
     )
     Spacer(Modifier.height(12.dp))
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        OutlinedButton(shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp), 
+        OutlinedButton(shape = androidx.compose.foundation.shape.CircleShape,
             onClick = {
                 importResult = null
                 exportPreview = onPrepareExport().toImmutableMap()
@@ -155,7 +155,7 @@ internal fun ExportImportSection(
         ) {
             Text(stringResource(Res.string.settings_export))
         }
-        OutlinedButton(shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp), 
+        OutlinedButton(shape = androidx.compose.foundation.shape.CircleShape,
             onClick = {
                 importResult = null
                 filePickerLauncher?.launch()
@@ -165,12 +165,12 @@ internal fun ExportImportSection(
             Text(stringResource(Res.string.settings_import))
         }
     }
-    if (importResult != null) {
+    importResult?.let { result ->
         Spacer(Modifier.height(8.dp))
-        val (text, color) = when (val result = importResult!!) {
-            is ImportResult.Success -> stringResource(Res.string.settings_import_success) to MaterialTheme.colorScheme.primary
-            is ImportResult.PartialSuccess -> stringResource(Res.string.settings_import_partial, result.errorCount) to MaterialTheme.colorScheme.primary
-            is ImportResult.Failure -> stringResource(Res.string.settings_import_error) to MaterialTheme.colorScheme.error
+        val (text, color) = when (result) {
+            is ImportResult.Success -> stringResource(Res.string.settings_import_success) to com.inspiredandroid.max.ui.MaxColors.Ok
+            is ImportResult.PartialSuccess -> stringResource(Res.string.settings_import_partial, result.errorCount) to com.inspiredandroid.max.ui.MaxColors.Warning
+            is ImportResult.Failure -> stringResource(Res.string.settings_import_error) to com.inspiredandroid.max.ui.MaxColors.Error
         }
         Text(
             text = text,
@@ -271,7 +271,7 @@ private fun ImportPreviewDialog(
             }
         },
         confirmButton = {
-            Button(shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp), 
+            Button(shape = androidx.compose.foundation.shape.CircleShape,
                 onClick = { onConfirm(selectedSections, replace) },
                 enabled = selectedSections.isNotEmpty(),
                 modifier = Modifier.handCursor(),
@@ -280,7 +280,7 @@ private fun ImportPreviewDialog(
             }
         },
         dismissButton = {
-            TextButton(shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp), 
+            TextButton(shape = androidx.compose.foundation.shape.CircleShape,
                 onClick = onDismiss,
                 modifier = Modifier.handCursor(),
             ) {
@@ -352,7 +352,7 @@ private fun ExportPreviewDialog(
             }
         },
         confirmButton = {
-            Button(shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp), 
+            Button(shape = androidx.compose.foundation.shape.CircleShape,
                 onClick = { onConfirm(selectedSections) },
                 enabled = selectedSections.isNotEmpty(),
                 modifier = Modifier.handCursor(),
@@ -361,7 +361,7 @@ private fun ExportPreviewDialog(
             }
         },
         dismissButton = {
-            TextButton(shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp), 
+            TextButton(shape = androidx.compose.foundation.shape.CircleShape,
                 onClick = onDismiss,
                 modifier = Modifier.handCursor(),
             ) {

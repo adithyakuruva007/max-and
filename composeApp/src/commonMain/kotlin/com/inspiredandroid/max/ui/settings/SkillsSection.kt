@@ -107,7 +107,7 @@ internal fun SkillsSection(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Spacer(Modifier.height(8.dp))
-            OutlinedButton(shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp), 
+            OutlinedButton(shape = androidx.compose.foundation.shape.CircleShape,
                 onClick = onNavigateToSandbox,
                 modifier = Modifier.align(Alignment.CenterHorizontally).handCursor(),
             ) {
@@ -132,7 +132,7 @@ internal fun SkillsSection(
 
             Spacer(Modifier.height(8.dp))
 
-            OutlinedButton(shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp), 
+            OutlinedButton(shape = androidx.compose.foundation.shape.CircleShape,
                 onClick = { onShowAddDialog(true) },
                 modifier = Modifier.align(Alignment.CenterHorizontally).handCursor(),
             ) {
@@ -199,7 +199,7 @@ private fun SkillCard(
             if (expanded && !skill.isBuiltIn) {
                 Spacer(Modifier.height(8.dp))
 
-                TextButton(shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp), onClick = onRemove, modifier = Modifier.handCursor()) {
+                TextButton(shape = androidx.compose.foundation.shape.CircleShape, onClick = onRemove, modifier = Modifier.handCursor()) {
                     Text(
                         text = stringResource(Res.string.settings_skills_remove),
                         color = MaterialTheme.colorScheme.error,
@@ -234,6 +234,9 @@ private fun AddSkillDialog(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        containerColor = com.inspiredandroid.max.ui.MaxColors.Card,
+        contentColor = com.inspiredandroid.max.ui.MaxColors.Text,
+        tonalElevation = 0.dp,
     ) {
         val scrollState = rememberScrollState()
         Box {
@@ -295,10 +298,10 @@ private fun AddSkillDialog(
                         )
                         Spacer(Modifier.width(8.dp))
                     }
-                    TextButton(shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp), onClick = onDismiss, modifier = Modifier.handCursor()) {
+                    TextButton(shape = androidx.compose.foundation.shape.CircleShape, onClick = onDismiss, modifier = Modifier.handCursor()) {
                         Text(stringResource(Res.string.settings_skills_cancel))
                     }
-                    TextButton(shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp), 
+                    TextButton(shape = androidx.compose.foundation.shape.CircleShape,
                         onClick = { onInstallGitHub(url) },
                         enabled = url.isNotBlank() && !isInstalling,
                         modifier = Modifier.handCursor(),

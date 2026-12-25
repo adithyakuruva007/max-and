@@ -1,6 +1,7 @@
 package com.inspiredandroid.max.ui.chat.composables
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
@@ -16,18 +17,14 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -36,17 +33,24 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.platform.LocalClipboardManager
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.inspiredandroid.max.getBackgroundDispatcher
+import com.inspiredandroid.max.ui.MaxColors
 import com.inspiredandroid.max.ui.dynamicui.FrozenSubmission
 import com.inspiredandroid.max.ui.dynamicui.toSpeakableText
 import com.inspiredandroid.max.ui.handCursor
+import com.inspiredandroid.max.ui.icons.MaxOutlineIcons
 import com.inspiredandroid.max.ui.markdown.MarkdownContent
 import com.inspiredandroid.max.ui.markdown.parseMarkdown
+import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.toImmutableList
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import max.composeapp.generated.resources.Res
 import max.composeapp.generated.resources.bot_message_copy_content_description
 import max.composeapp.generated.resources.bot_message_regenerate_content_description
@@ -57,10 +61,6 @@ import max.composeapp.generated.resources.ic_copy
 import max.composeapp.generated.resources.ic_refresh
 import max.composeapp.generated.resources.ic_stop
 import max.composeapp.generated.resources.ic_volume_up
-import kotlinx.collections.immutable.ImmutableList
-import kotlinx.collections.immutable.persistentListOf
-import kotlinx.collections.immutable.toImmutableList
-import kotlinx.coroutines.launch
 import nl.marc_apps.tts.TextToSpeechInstance
 import nl.marc_apps.tts.errors.TextToSpeechSynthesisInterruptedError
 import org.jetbrains.compose.resources.stringResource
@@ -124,18 +124,18 @@ internal fun BotMessage(
                 modifier = Modifier
                     .align(Alignment.TopEnd)
                     .padding(8.dp)
-                    .size(28.dp)
-                    .clip(RoundedCornerShape(6.dp))
-                    .background(MaterialTheme.colorScheme.surfaceContainer)
+                    .size(32.dp)
+                    .clip(CircleShape)
+                    .background(MaxColors.Card)
                     .handCursor()
                     .clickable { isEditing = !isEditing },
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
-                    imageVector = if (isEditing) Icons.Default.Close else Icons.Default.Edit,
+                    imageVector = if (isEditing) MaxOutlineIcons.Close else MaxOutlineIcons.Edit,
                     contentDescription = if (isEditing) "Cancel edit" else "Edit submission",
                     modifier = Modifier.size(16.dp),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    tint = MaxColors.Muted,
                 )
             }
         }
@@ -168,13 +168,38 @@ internal fun BotMessage(
             )
         }
         val clipboardManager = LocalClipboardManager.current
-        SmallIconButton(
-            iconResource = Res.drawable.ic_copy,
-            contentDescription = stringResource(Res.string.bot_message_copy_content_description),
-            onClick = {
-                clipboardManager.setText(buildAnnotatedString { append(message) })
-            },
-        )
+        var copied by remember(message) { mutableStateOf(false) }
+        LaunchedEffect(copied) {
+            if (copied) {
+                delay(1500)
+                copied = false
+            }
+        }
+        if (copied) {
+            Box(
+                modifier = Modifier
+                    .size(40.dp)
+                    .clip(CircleShape)
+                    .handCursor(),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = MaxOutlineIcons.Check,
+                    contentDescription = "Copied",
+                    tint = MaxColors.Ok,
+                    modifier = Modifier.size(18.dp),
+                )
+            }
+        } else {
+            SmallIconButton(
+                iconResource = Res.drawable.ic_copy,
+                contentDescription = stringResource(Res.string.bot_message_copy_content_description),
+                onClick = {
+                    clipboardManager.setText(buildAnnotatedString { append(message) })
+                    copied = true
+                },
+            )
+        }
 
         if (onRegenerate != null) {
             SmallIconButton(
@@ -204,6 +229,10 @@ private fun ReasoningBlockquote(
     }
 
     Column(modifier = modifier) {
+        val chevronRotation by animateFloatAsState(
+            targetValue = if (expanded) 180f else 0f,
+            label = "thinkingChevron",
+        )
         Row(
             modifier = Modifier.fillMaxWidth()
                 .clickable { expanded = !expanded }
@@ -211,10 +240,10 @@ private fun ReasoningBlockquote(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(
-                imageVector = if (expanded) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
+                imageVector = MaxOutlineIcons.ChevronDown,
                 contentDescription = stringResource(Res.string.bot_message_thinking_expand_content_description),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(16.dp),
+                tint = MaxColors.Muted,
+                modifier = Modifier.size(16.dp).rotate(chevronRotation),
             )
             Spacer(Modifier.size(6.dp))
             Text(

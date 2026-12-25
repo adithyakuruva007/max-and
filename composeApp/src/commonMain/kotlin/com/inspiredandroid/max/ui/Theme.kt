@@ -1,16 +1,10 @@
-@file:Suppress("DEPRECATION")
-
 package com.inspiredandroid.max.ui
- 
-import org.koin.compose.koinInject
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.inspiredandroid.max.data.AppSettings
-import com.inspiredandroid.max.data.AppColorScheme
-import androidx.compose.ui.graphics.Brush
+
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Clear
@@ -20,12 +14,11 @@ import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Typography
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Shapes
+import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -35,125 +28,209 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import max.composeapp.generated.resources.Res
+import max.composeapp.generated.resources.geist_medium
+import max.composeapp.generated.resources.geist_regular
+import org.jetbrains.compose.resources.Font
 import org.jetbrains.compose.ui.tooling.preview.Preview
+
+/**
+ * Exact design tokens from `max-ui-reference.html`.
+ * Flat dark surfaces with no shadows, gradients, or blue accents.
+ */
+object MaxColors {
+    val Background = Color(0xFF1A1A1E)
+    val Card = Color(0xFF242428)
+    val Outline = Color(0xFF35353B)
+    val Text = Color(0xFFF4F4F5)
+    val Muted = Color(0xFF96969E)
+    val Accent = Color(0xFFF7C65C)
+    val Ok = Color(0xFF4CC38A)
+    val Warning = Color(0xFFF08C3A)
+    val Error = Color(0xFFE5534B)
+    val Scrim = Color(0xFF0C0C0E)
+}
+
+object MaxRadii {
+    val Card = 20.dp
+    val Composer = 24.dp
+    val Field = 16.dp
+    val Control = 12.dp
+    val Pill = 24.dp
+}
+
+val MaxShapes = Shapes(
+    extraSmall = RoundedCornerShape(8.dp),
+    small = RoundedCornerShape(MaxRadii.Control),
+    medium = RoundedCornerShape(MaxRadii.Card),
+    large = RoundedCornerShape(MaxRadii.Composer),
+    extraLarge = CircleShape,
+)
+
+val MaxDarkColorScheme: ColorScheme = darkColorScheme(
+    primary = MaxColors.Accent,
+    onPrimary = MaxColors.Background,
+    primaryContainer = MaxColors.Card,
+    onPrimaryContainer = MaxColors.Accent,
+    secondary = MaxColors.Text,
+    onSecondary = MaxColors.Background,
+    secondaryContainer = MaxColors.Card,
+    onSecondaryContainer = MaxColors.Text,
+    tertiary = MaxColors.Accent,
+    onTertiary = MaxColors.Background,
+    tertiaryContainer = MaxColors.Card,
+    onTertiaryContainer = MaxColors.Accent,
+    background = MaxColors.Background,
+    onBackground = MaxColors.Text,
+    surface = MaxColors.Card,
+    onSurface = MaxColors.Text,
+    surfaceVariant = MaxColors.Card,
+    onSurfaceVariant = MaxColors.Muted,
+    surfaceContainerLowest = MaxColors.Background,
+    surfaceContainerLow = MaxColors.Background,
+    surfaceContainer = MaxColors.Card,
+    surfaceContainerHigh = MaxColors.Card,
+    surfaceContainerHighest = MaxColors.Outline,
+    outline = MaxColors.Outline,
+    outlineVariant = MaxColors.Outline,
+    error = MaxColors.Error,
+    onError = MaxColors.Background,
+    errorContainer = MaxColors.Error.copy(alpha = 0.16f),
+    onErrorContainer = MaxColors.Error,
+    scrim = MaxColors.Scrim,
+)
+
+// Backwards-compatible aliases pointing to the reference color scheme so
+// existing entry points remain source-compatible with zero blue/gradient leaks.
+val PixelPlayerDarkColorScheme: ColorScheme = MaxDarkColorScheme
+val DarkClaymorphismColorScheme: ColorScheme = MaxDarkColorScheme
+
+@Composable
+fun rememberGeistFontFamily(): FontFamily {
+    val regular = Font(Res.font.geist_regular, weight = FontWeight.Normal)
+    val medium = Font(Res.font.geist_medium, weight = FontWeight.Medium)
+    val semiBold = Font(Res.font.geist_medium, weight = FontWeight.SemiBold)
+    val bold = Font(Res.font.geist_medium, weight = FontWeight.Bold)
+    return remember(regular, medium, semiBold, bold) {
+        FontFamily(regular, medium, semiBold, bold)
+    }
+}
+
+@Composable
+fun rememberMaxTypography(): Typography {
+    val geist = rememberGeistFontFamily()
+    return remember(geist) {
+        Typography(
+            displayLarge = TextStyle(fontFamily = geist, fontWeight = FontWeight.Medium, fontSize = 32.sp, lineHeight = 38.sp),
+            displayMedium = TextStyle(fontFamily = geist, fontWeight = FontWeight.Medium, fontSize = 28.sp, lineHeight = 34.sp),
+            displaySmall = TextStyle(fontFamily = geist, fontWeight = FontWeight.Medium, fontSize = 26.sp, lineHeight = 32.sp),
+            headlineLarge = TextStyle(fontFamily = geist, fontWeight = FontWeight.Medium, fontSize = 26.sp, lineHeight = 32.sp),
+            headlineMedium = TextStyle(fontFamily = geist, fontWeight = FontWeight.Medium, fontSize = 22.sp, lineHeight = 28.sp),
+            headlineSmall = TextStyle(fontFamily = geist, fontWeight = FontWeight.Medium, fontSize = 20.sp, lineHeight = 26.sp),
+            titleLarge = TextStyle(fontFamily = geist, fontWeight = FontWeight.Medium, fontSize = 20.sp, lineHeight = 26.sp),
+            titleMedium = TextStyle(fontFamily = geist, fontWeight = FontWeight.Medium, fontSize = 18.sp, lineHeight = 24.sp),
+            titleSmall = TextStyle(fontFamily = geist, fontWeight = FontWeight.Medium, fontSize = 16.sp, lineHeight = 22.sp),
+            bodyLarge = TextStyle(fontFamily = geist, fontWeight = FontWeight.Normal, fontSize = 16.sp, lineHeight = 21.6.sp),
+            bodyMedium = TextStyle(fontFamily = geist, fontWeight = FontWeight.Normal, fontSize = 14.sp, lineHeight = 20.sp),
+            bodySmall = TextStyle(fontFamily = geist, fontWeight = FontWeight.Normal, fontSize = 13.sp, lineHeight = 18.sp),
+            labelLarge = TextStyle(fontFamily = geist, fontWeight = FontWeight.Medium, fontSize = 16.sp, lineHeight = 20.sp),
+            labelMedium = TextStyle(fontFamily = geist, fontWeight = FontWeight.Medium, fontSize = 14.sp, lineHeight = 18.sp),
+            labelSmall = TextStyle(fontFamily = geist, fontWeight = FontWeight.Normal, fontSize = 13.sp, lineHeight = 17.sp),
+        )
+    }
+}
+
+val SansSerifFontFamily: FontFamily = FontFamily.SansSerif
+
+val AppTypography: Typography = Typography(
+    displayLarge = TextStyle(fontFamily = SansSerifFontFamily, fontWeight = FontWeight.Medium, fontSize = 32.sp, lineHeight = 38.sp),
+    displayMedium = TextStyle(fontFamily = SansSerifFontFamily, fontWeight = FontWeight.Medium, fontSize = 28.sp, lineHeight = 34.sp),
+    displaySmall = TextStyle(fontFamily = SansSerifFontFamily, fontWeight = FontWeight.Medium, fontSize = 26.sp, lineHeight = 32.sp),
+    headlineLarge = TextStyle(fontFamily = SansSerifFontFamily, fontWeight = FontWeight.Medium, fontSize = 26.sp, lineHeight = 32.sp),
+    headlineMedium = TextStyle(fontFamily = SansSerifFontFamily, fontWeight = FontWeight.Medium, fontSize = 22.sp, lineHeight = 28.sp),
+    headlineSmall = TextStyle(fontFamily = SansSerifFontFamily, fontWeight = FontWeight.Medium, fontSize = 20.sp, lineHeight = 26.sp),
+    titleLarge = TextStyle(fontFamily = SansSerifFontFamily, fontWeight = FontWeight.Medium, fontSize = 20.sp, lineHeight = 26.sp),
+    titleMedium = TextStyle(fontFamily = SansSerifFontFamily, fontWeight = FontWeight.Medium, fontSize = 18.sp, lineHeight = 24.sp),
+    titleSmall = TextStyle(fontFamily = SansSerifFontFamily, fontWeight = FontWeight.Medium, fontSize = 16.sp, lineHeight = 22.sp),
+    bodyLarge = TextStyle(fontFamily = SansSerifFontFamily, fontWeight = FontWeight.Normal, fontSize = 16.sp, lineHeight = 21.6.sp),
+    bodyMedium = TextStyle(fontFamily = SansSerifFontFamily, fontWeight = FontWeight.Normal, fontSize = 14.sp, lineHeight = 20.sp),
+    bodySmall = TextStyle(fontFamily = SansSerifFontFamily, fontWeight = FontWeight.Normal, fontSize = 13.sp, lineHeight = 18.sp),
+    labelLarge = TextStyle(fontFamily = SansSerifFontFamily, fontWeight = FontWeight.Medium, fontSize = 16.sp, lineHeight = 20.sp),
+    labelMedium = TextStyle(fontFamily = SansSerifFontFamily, fontWeight = FontWeight.Medium, fontSize = 14.sp, lineHeight = 18.sp),
+    labelSmall = TextStyle(fontFamily = SansSerifFontFamily, fontWeight = FontWeight.Normal, fontSize = 13.sp, lineHeight = 17.sp),
+)
 
 fun Modifier.handCursor() = pointerHoverIcon(PointerIcon.Hand, overrideDescendants = true)
 
 fun ColorScheme.withBlackBackground(): ColorScheme = copy(
-    background = Color.Black,
-    surface = Color.Black,
-    surfaceContainerLowest = Color.Black,
+    background = MaxColors.Background,
+    surface = MaxColors.Card,
+    surfaceContainerLowest = MaxColors.Background,
 )
 
-val ColorScheme.isOledFlavor: Boolean get() = background == Color.Black
-val ColorScheme.isClaymorphism: Boolean get() = background == Color(0xFF1A1A24)
-val ColorScheme.isPixelPlayer: Boolean get() = background == Color(0xFF000000)
+@Composable
+fun maxAdaptiveCardColors(): CardColors = CardDefaults.cardColors(
+    containerColor = MaxColors.Card,
+    contentColor = MaxColors.Text,
+)
 
 @Composable
-fun maxAdaptiveCardColors(): CardColors {
-    val scheme = MaterialTheme.colorScheme
-    return CardDefaults.cardColors(
-        containerColor = when {
-            scheme.isPixelPlayer -> Color(0xFF14141E)
-            scheme.isOledFlavor -> Color.Transparent
-            scheme.isClaymorphism -> Color(0xFF242432)
-            else -> scheme.surfaceVariant.copy(alpha = 0.5f)
-        }
+fun maxAdaptiveCardBorder(): BorderStroke? = null
+
+@Composable
+fun Modifier.maxAdaptiveCardSurface(
+    shape: Shape = RoundedCornerShape(MaxRadii.Card),
+): Modifier = this
+    .clip(shape)
+    .background(MaxColors.Card, shape)
+
+@Composable
+fun Modifier.maxInputSurface(
+    isFocused: Boolean,
+    shape: Shape = RoundedCornerShape(MaxRadii.Composer),
+): Modifier = this
+    .clip(shape)
+    .background(MaxColors.Card, shape)
+    .border(
+        width = 1.dp,
+        color = if (isFocused) MaxColors.Accent else MaxColors.Outline,
+        shape = shape,
     )
-}
 
 @Composable
-fun maxAdaptiveCardBorder(): BorderStroke? {
-    val scheme = MaterialTheme.colorScheme
-    return when {
-        scheme.isPixelPlayer -> BorderStroke(1.dp, Color(0xFF2C2C40))
-        scheme.isOledFlavor -> BorderStroke(1.dp, scheme.outlineVariant)
-        scheme.isClaymorphism -> BorderStroke(2.dp, Color.White.copy(alpha = 0.08f))
-        else -> null
-    }
-}
+fun Modifier.maxIconButtonSurface(
+    shape: Shape = CircleShape,
+): Modifier = this
+    .clip(shape)
+    .border(BorderStroke(1.dp, MaxColors.Outline), shape)
 
 @Composable
-fun Modifier.maxAdaptiveCardSurface(shape: Shape = CardDefaults.shape): Modifier {
-    val scheme = MaterialTheme.colorScheme
-    val finalShape = when {
-        scheme.isPixelPlayer -> RoundedCornerShape(20.dp)
-        scheme.isClaymorphism -> RoundedCornerShape(24.dp)
-        else -> shape
-    }
-    return this
-        .clip(finalShape)
-        .background(
-            when {
-                scheme.isPixelPlayer -> Color(0xFF14141E)
-                scheme.isOledFlavor -> Color.Transparent
-                scheme.isClaymorphism -> Color(0xFF242432)
-                else -> scheme.surfaceVariant.copy(alpha = 0.5f)
-            }
-        )
-        .then(
-            when {
-                scheme.isPixelPlayer -> Modifier.border(1.dp, Color(0xFF2C2C40), finalShape)
-                scheme.isOledFlavor -> Modifier.border(1.dp, scheme.outlineVariant, finalShape)
-                scheme.isClaymorphism -> Modifier.border(2.dp, Color.White.copy(alpha = 0.08f), finalShape)
-                else -> Modifier
-            }
-        )
-}
-
-@Composable
-fun Modifier.maxInputSurface(isFocused: Boolean, shape: Shape = RoundedCornerShape(20.dp)): Modifier {
-    val scheme = MaterialTheme.colorScheme
-    val finalBg = when {
-        scheme.isPixelPlayer -> Color(0xFF14141E)
-        scheme.isOledFlavor -> Color.Transparent
-        scheme.isClaymorphism -> Color(0xFF242432)
-        else -> scheme.surfaceContainerHigh
-    }
-    val finalBorder = when {
-        isFocused -> BorderStroke(1.5.dp, scheme.primary)
-        scheme.isPixelPlayer -> BorderStroke(1.dp, Color(0xFF2C2C40))
-        scheme.isOledFlavor -> BorderStroke(1.dp, scheme.outlineVariant)
-        scheme.isClaymorphism -> BorderStroke(1.dp, Color.White.copy(alpha = 0.08f))
-        else -> BorderStroke(1.dp, scheme.outline.copy(alpha = 0.5f))
-    }
-    return this
-        .clip(shape)
-        .background(finalBg)
-        .border(finalBorder, shape)
-}
-
-@Composable
-fun Modifier.maxIconButtonSurface(shape: Shape = RoundedCornerShape(12.dp)): Modifier {
-    val scheme = MaterialTheme.colorScheme
-    val finalBg = when {
-        scheme.isPixelPlayer -> Color(0xFF202030)
-        scheme.isOledFlavor -> Color.Transparent
-        scheme.isClaymorphism -> Color(0xFF242432)
-        else -> scheme.surfaceVariant
-    }
-    val finalBorder = when {
-        scheme.isPixelPlayer -> BorderStroke(1.dp, Color(0xFF2C2C40))
-        scheme.isOledFlavor -> BorderStroke(1.dp, scheme.outlineVariant)
-        scheme.isClaymorphism -> BorderStroke(2.dp, Color.White.copy(alpha = 0.08f))
-        else -> null
-    }
-    val base = this.clip(shape).background(finalBg, shape)
-    return if (finalBorder != null) {
-        base.border(finalBorder, shape)
-    } else {
-        base
-    }
-}
-
-@Composable
-fun outlineTextFieldColors() = OutlinedTextFieldDefaults.colors()
+fun outlineTextFieldColors() = OutlinedTextFieldDefaults.colors(
+    focusedBorderColor = MaxColors.Accent,
+    unfocusedBorderColor = MaxColors.Outline,
+    disabledBorderColor = MaxColors.Outline.copy(alpha = 0.5f),
+    focusedTextColor = MaxColors.Text,
+    unfocusedTextColor = MaxColors.Text,
+    focusedLabelColor = MaxColors.Accent,
+    unfocusedLabelColor = MaxColors.Muted,
+    focusedPlaceholderColor = MaxColors.Muted,
+    unfocusedPlaceholderColor = MaxColors.Muted,
+    cursorColor = MaxColors.Accent,
+    focusedContainerColor = Color.Transparent,
+    unfocusedContainerColor = Color.Transparent,
+)
 
 @Composable
 fun MaxOutlinedTextField(
@@ -183,7 +260,7 @@ fun MaxOutlinedTextField(
         singleLine = singleLine,
         minLines = minLines,
         maxLines = maxLines,
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(MaxRadii.Field),
         colors = outlineTextFieldColors(),
     )
 }
@@ -213,108 +290,30 @@ fun MaxClearableTextField(
                 Icon(
                     imageVector = Icons.Default.Clear,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    tint = MaxColors.Muted,
                 )
             }
         },
     )
 }
 
-
-
-val SansSerifFontFamily = FontFamily.SansSerif
-
-val AppTypography = Typography().run {
-    copy(
-        displayLarge = displayLarge.copy(fontFamily = SansSerifFontFamily),
-        displayMedium = displayMedium.copy(fontFamily = SansSerifFontFamily),
-        displaySmall = displaySmall.copy(fontFamily = SansSerifFontFamily),
-        headlineLarge = headlineLarge.copy(fontFamily = SansSerifFontFamily),
-        headlineMedium = headlineMedium.copy(fontFamily = SansSerifFontFamily),
-        headlineSmall = headlineSmall.copy(fontFamily = SansSerifFontFamily),
-        titleLarge = titleLarge.copy(fontFamily = SansSerifFontFamily),
-        titleMedium = titleMedium.copy(fontFamily = SansSerifFontFamily),
-        titleSmall = titleSmall.copy(fontFamily = SansSerifFontFamily),
-        bodyLarge = bodyLarge.copy(fontFamily = SansSerifFontFamily),
-        bodyMedium = bodyMedium.copy(fontFamily = SansSerifFontFamily),
-        bodySmall = bodySmall.copy(fontFamily = SansSerifFontFamily),
-        labelLarge = labelLarge.copy(fontFamily = SansSerifFontFamily),
-        labelMedium = labelMedium.copy(fontFamily = SansSerifFontFamily),
-        labelSmall = labelSmall.copy(fontFamily = SansSerifFontFamily)
-    )
-}
+/**
+ * Returns a flat solid brush matching the reference spec (no gradients).
+ */
+@Composable
+fun rememberGradientBrush(): Brush = remember { SolidColor(MaxColors.Text) }
 
 @Composable
 @Preview
 fun Theme(
-    colorScheme: ColorScheme,
+    colorScheme: ColorScheme = MaxDarkColorScheme,
     content: @Composable () -> Unit,
 ) {
     MaterialTheme(
         colorScheme = colorScheme,
-        typography = AppTypography,
+        typography = rememberMaxTypography(),
+        shapes = MaxShapes,
     ) {
         content()
-    }
-}
-
-
-
-val DarkClaymorphismColorScheme = darkColorScheme(
-    primary = Color(0xFF3584E4),
-    onPrimary = Color(0xFFFFFFFF),
-    primaryContainer = Color(0xFF1C71D8),
-    onPrimaryContainer = Color(0xFFFFFFFF),
-    secondary = Color(0xFF8E8E9F),
-    onSecondary = Color(0xFF1A1A24),
-    secondaryContainer = Color(0xFF282836),
-    onSecondaryContainer = Color(0xFFE5E5EA),
-    surface = Color(0xFF242432),
-    background = Color(0xFF1A1A24),
-    onBackground = Color(0xFFFFFFFF),
-    onSurface = Color(0xFFFFFFFF),
-    surfaceVariant = Color(0xFF2D2D3E),
-    onSurfaceVariant = Color(0xFFD1D1D6),
-    outline = Color(0xFF48485C),
-    outlineVariant = Color(0xFF333346),
-)
-
-val PixelPlayerDarkColorScheme = darkColorScheme(
-    primary = Color(0xFF3584E4), // Vibrant Blue
-    onPrimary = Color(0xFFFFFFFF),
-    primaryContainer = Color(0xFF1C71D8),
-    onPrimaryContainer = Color(0xFFFFFFFF),
-    secondary = Color(0xFF62A0EA), // Light Blue
-    onSecondary = Color(0xFF000000),
-    secondaryContainer = Color(0xFF264F78),
-    onSecondaryContainer = Color(0xFFD4E5FF),
-    tertiary = Color(0xFF38BDF8), // Cyan Accent Blue
-    onTertiary = Color(0xFF000000),
-    surface = Color(0xFF14141E), // Dark Black Surface
-    surfaceContainer = Color(0xFF14141E),
-    surfaceContainerHigh = Color(0xFF1E1E2A),
-    surfaceContainerHighest = Color(0xFF282838),
-    background = Color(0xFF000000), // Pure Black Background
-    onBackground = Color(0xFFFFFFFF),
-    onSurface = Color(0xFFEEEEEE),
-    surfaceVariant = Color(0xFF1C1C28),
-    onSurfaceVariant = Color(0xFFB0B0C0),
-    outline = Color(0xFF3A3A4E),
-    outlineVariant = Color(0xFF2A2A3A),
-)
-
-@Composable
-fun rememberGradientBrush(): Brush {
-    val appSettings = koinInject<AppSettings>()
-    val colorSchemeType by appSettings.colorSchemeFlow.collectAsStateWithLifecycle()
-    return remember(colorSchemeType) {
-        when (colorSchemeType) {
-            AppColorScheme.PixelPlayer -> {
-                Brush.horizontalGradient(listOf(Color(0xFF2563EB), Color(0xFF60A5FA)))
-            }
-            AppColorScheme.Claymorphism -> {
-                Brush.horizontalGradient(listOf(Color(0xFF3584E4), Color(0xFF1C71D8)))
-            }
-        }
     }
 }

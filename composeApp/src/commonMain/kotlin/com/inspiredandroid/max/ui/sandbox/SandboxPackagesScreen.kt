@@ -125,7 +125,7 @@ private fun UpgradeRow(
         horizontalArrangement = Arrangement.End,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        TextButton(shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp), 
+        TextButton(shape = androidx.compose.foundation.shape.CircleShape,
             onClick = onUpgrade,
             enabled = !upgrading,
             modifier = Modifier.handCursor(),
@@ -242,11 +242,11 @@ private fun PackageRow(
                         strokeWidth = 2.dp,
                     )
                 } else if (installed) {
-                    TextButton(shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp), onClick = { onUninstall(entry) }, modifier = Modifier.handCursor()) {
+                    TextButton(shape = androidx.compose.foundation.shape.CircleShape, onClick = { onUninstall(entry) }, modifier = Modifier.handCursor()) {
                         Text(stringResource(Res.string.sandbox_packages_action_uninstall))
                     }
                 } else {
-                    TextButton(shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp), onClick = { onInstall(entry) }, modifier = Modifier.handCursor()) {
+                    TextButton(shape = androidx.compose.foundation.shape.CircleShape, onClick = { onInstall(entry) }, modifier = Modifier.handCursor()) {
                         Text(stringResource(Res.string.sandbox_packages_action_install))
                     }
                 }
@@ -266,12 +266,12 @@ private fun UninstallConfirmDialog(
         title = { Text(stringResource(Res.string.sandbox_packages_uninstall_title, name)) },
         text = { Text(stringResource(Res.string.sandbox_packages_uninstall_message)) },
         confirmButton = {
-            TextButton(shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp), onClick = onConfirm, modifier = Modifier.handCursor()) {
+            TextButton(shape = androidx.compose.foundation.shape.CircleShape, onClick = onConfirm, modifier = Modifier.handCursor()) {
                 Text(stringResource(Res.string.sandbox_packages_uninstall_confirm))
             }
         },
         dismissButton = {
-            TextButton(shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp), onClick = onDismiss, modifier = Modifier.handCursor()) {
+            TextButton(shape = androidx.compose.foundation.shape.CircleShape, onClick = onDismiss, modifier = Modifier.handCursor()) {
                 Text(stringResource(Res.string.sandbox_files_dialog_cancel))
             }
         },

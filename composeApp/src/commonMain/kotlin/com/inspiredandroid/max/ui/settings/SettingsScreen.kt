@@ -4,19 +4,12 @@ package com.inspiredandroid.max.ui.settings
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.IntrinsicSize
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -26,247 +19,64 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.layout.wrapContentSize
-import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Menu
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Alignment.Companion.CenterHorizontally
-import androidx.compose.ui.Alignment.Companion.CenterVertically
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalInspectionMode
-import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.platform.LocalUriHandler
-import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.LinkAnnotation
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.text.withLink
-import androidx.compose.ui.text.withStyle
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.inspiredandroid.max.BackIcon
-import com.inspiredandroid.max.SandboxController
-import com.inspiredandroid.max.Version
-import com.inspiredandroid.max.data.EmailAccount
-import com.inspiredandroid.max.data.HeartbeatLogEntry
-import com.inspiredandroid.max.data.ImportSection
-import com.inspiredandroid.max.data.MemoryEntry
-import com.inspiredandroid.max.data.ScheduledTask
-import com.inspiredandroid.max.data.Service
-import com.inspiredandroid.max.data.SharedJson
-import com.inspiredandroid.max.data.TaskStatus
-import com.inspiredandroid.max.data.TaskTrigger
-import com.inspiredandroid.max.data.ThemeMode
-import com.inspiredandroid.max.data.detectImportSections
-import com.inspiredandroid.max.formatFileSize
-import com.inspiredandroid.max.inference.DevicePerformance
-import com.inspiredandroid.max.inference.DownloadError
-import com.inspiredandroid.max.inference.LocalModel
-import com.inspiredandroid.max.inference.calculateDevicePerformance
-import com.inspiredandroid.max.inference.estimateGpuMemoryMb
-import com.inspiredandroid.max.mcp.PopularMcpServer
-import com.inspiredandroid.max.network.dtos.SponsorsResponseDto
-import com.inspiredandroid.max.network.tools.ToolInfo
-import com.inspiredandroid.max.saveFileToDevice
-import com.inspiredandroid.max.ui.MaxClearableTextField
-import com.inspiredandroid.max.ui.MaxOutlinedTextField
-import com.inspiredandroid.max.ui.components.MaxSlider
-import com.inspiredandroid.max.ui.components.SettingsListItem
+import com.inspiredandroid.max.PlatformBackHandler
+import com.inspiredandroid.max.ui.MaxColors
+import com.inspiredandroid.max.ui.MaxRadii
+import com.inspiredandroid.max.ui.components.MaxGroupedCard
+import com.inspiredandroid.max.ui.components.MaxListRow
+import com.inspiredandroid.max.ui.components.MaxRoundIconButton
+import com.inspiredandroid.max.ui.components.MaxSectionLabel
+import com.inspiredandroid.max.ui.components.MaxTopBar
 import com.inspiredandroid.max.ui.components.VerticalScrollbarForScroll
 import com.inspiredandroid.max.ui.handCursor
-import com.inspiredandroid.max.ui.icons.DragIndicator
-import com.inspiredandroid.max.ui.icons.Replay
-import com.inspiredandroid.max.ui.icons.Visibility
-import com.inspiredandroid.max.ui.icons.VisibilityOff
+import com.inspiredandroid.max.ui.icons.MaxOutlineIcons
 import com.inspiredandroid.max.ui.maxAdaptiveCardBorder
 import com.inspiredandroid.max.ui.maxAdaptiveCardColors
-import com.inspiredandroid.max.ui.maxAdaptiveCardSurface
-
-import com.inspiredandroid.max.ui.sandbox.SandboxProgressRow
-import io.github.vinceglb.filekit.dialogs.FileKitType
-import io.github.vinceglb.filekit.dialogs.compose.rememberFilePickerLauncher
-import io.github.vinceglb.filekit.readBytes
+import kotlinx.collections.immutable.toImmutableList
 import max.composeapp.generated.resources.Res
-import max.composeapp.generated.resources.default_soul
-import max.composeapp.generated.resources.ic_arrow_drop_down
-import max.composeapp.generated.resources.litert_cancel
-import max.composeapp.generated.resources.litert_context_size
-import max.composeapp.generated.resources.litert_download
-import max.composeapp.generated.resources.litert_error_download_incomplete
-import max.composeapp.generated.resources.litert_error_network
-import max.composeapp.generated.resources.litert_error_not_enough_disk_space
-import max.composeapp.generated.resources.litert_free_space
-import max.composeapp.generated.resources.litert_on_device_description
-import max.composeapp.generated.resources.litert_performance_good
-import max.composeapp.generated.resources.litert_performance_ok
-import max.composeapp.generated.resources.litert_performance_poor
-import max.composeapp.generated.resources.litert_recommended
-import max.composeapp.generated.resources.litert_tool_support
-import max.composeapp.generated.resources.settings_add_service
 import max.composeapp.generated.resources.settings_ai_mistakes_warning
-import max.composeapp.generated.resources.settings_api_key_label
-import max.composeapp.generated.resources.settings_api_key_optional_label
-import max.composeapp.generated.resources.settings_base_url_label
-import max.composeapp.generated.resources.settings_daemon_mode
-import max.composeapp.generated.resources.settings_daemon_mode_description
-import max.composeapp.generated.resources.settings_documentation
-import max.composeapp.generated.resources.settings_dynamic_ui
-import max.composeapp.generated.resources.settings_dynamic_ui_description
-import max.composeapp.generated.resources.settings_export
-import max.composeapp.generated.resources.settings_export_import_description
-import max.composeapp.generated.resources.settings_export_import_title
-import max.composeapp.generated.resources.settings_export_preview_title
-import max.composeapp.generated.resources.settings_free_fallback
-import max.composeapp.generated.resources.settings_heartbeat_recent
-import max.composeapp.generated.resources.settings_import
-import max.composeapp.generated.resources.settings_import_error
-import max.composeapp.generated.resources.settings_import_partial
-import max.composeapp.generated.resources.settings_import_preview_title
-import max.composeapp.generated.resources.settings_import_replace_all
-import max.composeapp.generated.resources.settings_import_replace_all_description
-import max.composeapp.generated.resources.settings_import_section_conversations
-import max.composeapp.generated.resources.settings_import_section_email
-import max.composeapp.generated.resources.settings_import_section_heartbeat
-import max.composeapp.generated.resources.settings_import_section_mcp
-import max.composeapp.generated.resources.settings_import_section_memory
-import max.composeapp.generated.resources.settings_import_section_scheduling
-import max.composeapp.generated.resources.settings_import_section_services
-import max.composeapp.generated.resources.settings_import_section_soul
-import max.composeapp.generated.resources.settings_import_section_tools
-import max.composeapp.generated.resources.settings_import_success
-import max.composeapp.generated.resources.settings_mcp_cancel
-import max.composeapp.generated.resources.settings_memories
-import max.composeapp.generated.resources.settings_memories_all_title
-import max.composeapp.generated.resources.settings_memories_delete
-import max.composeapp.generated.resources.settings_memories_description
-import max.composeapp.generated.resources.settings_memories_edit_cancel
-import max.composeapp.generated.resources.settings_memories_edit_save
-import max.composeapp.generated.resources.settings_memories_edit_title
-import max.composeapp.generated.resources.settings_memories_show_all
-import max.composeapp.generated.resources.settings_openai_compatible_or_other_service
-import max.composeapp.generated.resources.settings_openai_compatible_providers
-import max.composeapp.generated.resources.settings_openai_compatible_setup_ollama
-import max.composeapp.generated.resources.settings_remove_service
-import max.composeapp.generated.resources.settings_reorder_content_description
-import max.composeapp.generated.resources.settings_request_integration_description
-import max.composeapp.generated.resources.settings_request_integration_title
-import max.composeapp.generated.resources.settings_sandbox_cancel
-import max.composeapp.generated.resources.settings_sandbox_description
-import max.composeapp.generated.resources.settings_sandbox_disk_usage
-import max.composeapp.generated.resources.settings_sandbox_install
-import max.composeapp.generated.resources.settings_sandbox_install_packages
-import max.composeapp.generated.resources.settings_sandbox_subtab_files
-import max.composeapp.generated.resources.settings_sandbox_subtab_packages
-import max.composeapp.generated.resources.settings_sandbox_subtab_terminal
-import max.composeapp.generated.resources.settings_sandbox_uninstall
-import max.composeapp.generated.resources.settings_sandbox_uninstall_confirm
-import max.composeapp.generated.resources.settings_scheduled_tasks
-import max.composeapp.generated.resources.settings_scheduled_tasks_cancel
-import max.composeapp.generated.resources.settings_scheduled_tasks_description
-import max.composeapp.generated.resources.settings_sign_in_copy_api_key_from
-import max.composeapp.generated.resources.settings_sms
-import max.composeapp.generated.resources.settings_soul
-import max.composeapp.generated.resources.settings_soul_description
-import max.composeapp.generated.resources.settings_soul_reset
-import max.composeapp.generated.resources.settings_soul_reset_cancel
-import max.composeapp.generated.resources.settings_soul_reset_confirm
-import max.composeapp.generated.resources.settings_soul_save
-import max.composeapp.generated.resources.settings_status_checking
-import max.composeapp.generated.resources.settings_status_connected
-import max.composeapp.generated.resources.settings_status_error
-import max.composeapp.generated.resources.settings_status_error_connection_failed
-import max.composeapp.generated.resources.settings_status_error_invalid_key
-import max.composeapp.generated.resources.settings_status_error_quota_exhausted
-import max.composeapp.generated.resources.settings_status_error_rate_limited
 import max.composeapp.generated.resources.settings_tab_agent
 import max.composeapp.generated.resources.settings_tab_general
 import max.composeapp.generated.resources.settings_tab_integrations
 import max.composeapp.generated.resources.settings_tab_sandbox
 import max.composeapp.generated.resources.settings_tab_services
 import max.composeapp.generated.resources.settings_tab_tools
-import max.composeapp.generated.resources.settings_task_details_consecutive_failures
-import max.composeapp.generated.resources.settings_task_details_created
-import max.composeapp.generated.resources.settings_task_details_last_result
-import max.composeapp.generated.resources.settings_task_details_next_run
-import max.composeapp.generated.resources.settings_task_details_no_heartbeat_runs
-import max.composeapp.generated.resources.settings_task_details_no_runs
-import max.composeapp.generated.resources.settings_task_details_on_every_heartbeat
-import max.composeapp.generated.resources.settings_task_details_schedule
-import max.composeapp.generated.resources.settings_task_details_scheduled_for
-import max.composeapp.generated.resources.settings_task_details_status
-import max.composeapp.generated.resources.settings_task_details_trigger
-import max.composeapp.generated.resources.settings_theme
-import max.composeapp.generated.resources.settings_theme_dark
-import max.composeapp.generated.resources.settings_theme_description
-import max.composeapp.generated.resources.settings_theme_light
-import max.composeapp.generated.resources.settings_theme_oled
-import max.composeapp.generated.resources.settings_theme_system
-import max.composeapp.generated.resources.settings_tools_description
-import max.composeapp.generated.resources.settings_tools_none_available
-import max.composeapp.generated.resources.settings_ui_scale
-import max.composeapp.generated.resources.settings_version
 import max.composeapp.generated.resources.snackbar_email_removed
 import max.composeapp.generated.resources.snackbar_mcp_server_removed
 import max.composeapp.generated.resources.snackbar_memory_deleted
@@ -274,28 +84,13 @@ import max.composeapp.generated.resources.snackbar_service_removed
 import max.composeapp.generated.resources.snackbar_skill_removed
 import max.composeapp.generated.resources.snackbar_task_cancelled
 import max.composeapp.generated.resources.snackbar_undo
-import kotlinx.collections.immutable.ImmutableList
-import kotlinx.collections.immutable.persistentListOf
-import kotlinx.collections.immutable.toImmutableList
-import kotlinx.coroutines.launch
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.offsetAt
-import kotlinx.datetime.toLocalDateTime
-import kotlinx.serialization.json.jsonObject
-import org.jetbrains.compose.resources.StringResource
-import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.resources.vectorResource
-import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
-import sh.calvin.reorderable.ReorderableColumn
-import kotlin.math.roundToInt
-import kotlin.time.Instant
 
-internal val StatusColorConnected = Color(0xFF4CAF50)
-internal val StatusColorChecking = Color(0xFFFF9800)
-internal val StatusColorError = Color(0xFFF44336)
-internal val StatusColorUnknown = Color(0xFF9E9E9E)
+internal val StatusColorConnected = MaxColors.Ok
+internal val StatusColorChecking = MaxColors.Warning
+internal val StatusColorError = MaxColors.Error
+internal val StatusColorUnknown = MaxColors.Muted
 
 @Composable
 fun SettingsScreen(
@@ -305,14 +100,15 @@ fun SettingsScreen(
     navigationTabBar: (@Composable () -> Unit)? = null,
     onToggleSidebar: () -> Unit = {},
     isSidebarExpanded: Boolean = true,
+    initialTab: SettingsTab? = null,
 ) {
     val uiState by viewModel.state.collectAsStateWithLifecycle()
     val sandboxState by sandboxViewModel.state.collectAsStateWithLifecycle()
 
-    val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
-    androidx.compose.runtime.DisposableEffect(lifecycleOwner) {
-        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
-            if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
                 viewModel.onScreenVisible()
             }
         }
@@ -333,6 +129,7 @@ fun SettingsScreen(
         navigationTabBar = navigationTabBar,
         onToggleSidebar = onToggleSidebar,
         isSidebarExpanded = isSidebarExpanded,
+        initialTab = initialTab,
     )
 }
 
@@ -350,7 +147,31 @@ fun SettingsScreenContent(
     navigationTabBar: (@Composable () -> Unit)? = null,
     onToggleSidebar: () -> Unit = {},
     isSidebarExpanded: Boolean = true,
+    initialTab: SettingsTab? = null,
 ) {
+    var activeTabName by rememberSaveable(initialTab) { mutableStateOf(initialTab?.name) }
+    val activeTab = activeTabName?.let { name -> SettingsTab.entries.firstOrNull { it.name == name } }
+
+    LaunchedEffect(initialTab) {
+        if (initialTab != null) {
+            actions.onSelectTab(initialTab)
+        }
+    }
+
+    val openTab: (SettingsTab) -> Unit = { tab ->
+        actions.onSelectTab(tab)
+        activeTabName = tab.name
+    }
+
+    val subActions = remember(actions) {
+        actions.copy(onSelectTab = openTab)
+    }
+
+    // System back on any Settings sub-screen returns to the grouped list.
+    PlatformBackHandler(enabled = activeTab != null) {
+        activeTabName = null
+    }
+
     val snackbarHostState = remember { SnackbarHostState() }
     val undoLabel = stringResource(Res.string.snackbar_undo)
     val memoryDeletedMsg = stringResource(Res.string.snackbar_memory_deleted)
@@ -412,117 +233,161 @@ fun SettingsScreenContent(
         )
     }
 
-    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).navigationBarsPadding().statusBarsPadding().imePadding()) {
+    val visibleTabs = remember(sandboxState.showSandbox) {
+        SettingsTab.entries.filter { it != SettingsTab.Sandbox || sandboxState.showSandbox }.toImmutableList()
+    }
+
+    val headerTitle = activeTab?.let { settingsTabLabel(it) } ?: "Settings"
+    val handleBack: () -> Unit = {
+        if (activeTab != null) {
+            activeTabName = null
+        } else {
+            onNavigateBack()
+        }
+    }
+
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(MaxColors.Background)
+            .navigationBarsPadding()
+            .statusBarsPadding()
+            .imePadding(),
+    ) {
         Column(Modifier.fillMaxSize(), horizontalAlignment = CenterHorizontally) {
-            if (navigationTabBar != null) {
-                Row(
-                    modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 64.dp),
-                    horizontalArrangement = Arrangement.Center,
-                    verticalAlignment = CenterVertically,
-                ) {
-                    navigationTabBar()
-                }
-            } else {
-                TopBar(
-                    onNavigateBack = onNavigateBack,
-                    onToggleSidebar = onToggleSidebar,
-                    isSidebarExpanded = isSidebarExpanded,
-                )
-            }
-
-            val visibleTabs = remember(sandboxState.showSandbox) {
-                SettingsTab.entries.filter { it != SettingsTab.Sandbox || sandboxState.showSandbox }.toImmutableList()
-            }
-
-            SettingsTabSelector(
-                tabs = visibleTabs,
-                currentTab = filteredUiState.currentTab,
-                onSelectTab = actions.onSelectTab,
+            MaxTopBar(
+                title = headerTitle,
+                leading = {
+                    MaxRoundIconButton(
+                        icon = MaxOutlineIcons.ChevronLeft,
+                        contentDescription = "Back",
+                        onClick = handleBack,
+                    )
+                },
+                trailing = null,
             )
 
+            val currentDetail = activeTab
             val settingsScrollState = rememberScrollState()
+            LaunchedEffect(currentDetail) {
+                settingsScrollState.scrollTo(0)
+            }
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 Column(
-                    Modifier.fillMaxWidth().verticalScroll(settingsScrollState),
+                    Modifier
+                        .fillMaxWidth()
+                        .verticalScroll(settingsScrollState),
                     horizontalAlignment = CenterHorizontally,
                 ) {
-                    Spacer(Modifier.height(16.dp))
-
-                    val maxContentWidth = when (filteredUiState.currentTab) {
-                        SettingsTab.Services -> 500.dp
+                    val maxContentWidth = when (currentDetail) {
+                        null, SettingsTab.Services -> 560.dp
                         else -> 900.dp
                     }
                     Column(
-                        Modifier.widthIn(max = maxContentWidth).fillMaxWidth().padding(horizontal = 16.dp),
+                        Modifier
+                            .widthIn(max = maxContentWidth)
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp),
                         horizontalAlignment = CenterHorizontally,
                     ) {
-                        when (filteredUiState.currentTab) {
-                            SettingsTab.General -> {
-                                GeneralContent(uiState = filteredUiState, actions = actions)
+                        if (currentDetail == null) {
+                            MaxSectionLabel(text = "Assistant")
+                            MaxGroupedCard {
+                                visibleTabs.forEach { tab ->
+                                    val countBadge = if (tab == SettingsTab.Services && filteredUiState.configuredServices.isNotEmpty()) {
+                                        filteredUiState.configuredServices.size.toString()
+                                    } else {
+                                        null
+                                    }
+                                    MaxListRow(
+                                        title = settingsTabLabel(tab),
+                                        trailingText = countBadge,
+                                        leading = {
+                                            Icon(
+                                                imageVector = settingsTabIcon(tab),
+                                                contentDescription = null,
+                                                tint = MaxColors.Accent,
+                                                modifier = Modifier.size(22.dp),
+                                            )
+                                        },
+                                        trailing = {
+                                            Icon(
+                                                imageVector = MaxOutlineIcons.ChevronRight,
+                                                contentDescription = null,
+                                                tint = MaxColors.Text,
+                                                modifier = Modifier.size(22.dp),
+                                            )
+                                        },
+                                        onClick = { openTab(tab) },
+                                    )
+                                }
                             }
+                            BottomInfo()
+                        } else {
+                            Spacer(Modifier.height(8.dp))
+                            when (currentDetail) {
+                                SettingsTab.General -> {
+                                    GeneralContent(uiState = filteredUiState, actions = subActions)
+                                }
 
-                            SettingsTab.Agent -> {
-                                AgentContent(uiState = filteredUiState, actions = actions)
-                            }
+                                SettingsTab.Agent -> {
+                                    AgentContent(uiState = filteredUiState, actions = subActions)
+                                }
 
-                            SettingsTab.Services -> {
-                                ServicesContent(uiState = filteredUiState, actions = actions)
-                            }
+                                SettingsTab.Services -> {
+                                    ServicesContent(uiState = filteredUiState, actions = subActions)
+                                }
 
-                            SettingsTab.Integrations -> {
-                                IntegrationsContent(
-                                    state = filteredUiState,
-                                    actions = actions,
-                                )
-                            }
+                                SettingsTab.Integrations -> {
+                                    IntegrationsContent(
+                                        state = filteredUiState,
+                                        actions = subActions,
+                                    )
+                                }
 
-                            SettingsTab.Tools -> {
-                                ToolsContent(
-                                    tools = filteredUiState.tools,
-                                    onToggleTool = actions.onToggleTool,
-                                    mcpServers = filteredUiState.mcpServers,
-                                    onAddMcpServer = actions.onAddMcpServer,
-                                    onRemoveMcpServer = actions.onRemoveMcpServer,
-                                    onToggleMcpServer = actions.onToggleMcpServer,
-                                    onRefreshMcpServer = actions.onRefreshMcpServer,
-                                    showAddMcpServerDialog = filteredUiState.showAddMcpServerDialog,
-                                    onShowAddMcpServerDialog = actions.onShowAddMcpServerDialog,
-                                    onAddPopularMcpServer = actions.onAddPopularMcpServer,
-                                    skills = filteredUiState.skills,
-                                    onUninstallSkill = actions.onUninstallSkill,
-                                    showAddSkillDialog = filteredUiState.showAddSkillDialog,
-                                    onShowAddSkillDialog = actions.onShowAddSkillDialog,
-                                    onInstallGitHubSkill = actions.onInstallGitHubSkill,
-                                    onInstallBrowsedSkill = actions.onInstallBrowsedSkill,
-                                    isInstallingSkill = filteredUiState.isInstallingSkill,
-                                    skillInstallError = filteredUiState.skillInstallError,
-                                    browsableSkills = filteredUiState.browsableSkills,
-                                    isBrowsingSkills = filteredUiState.isBrowsingSkills,
-                                    browseSkillsFailed = filteredUiState.browseSkillsFailed,
-                                    showSkills = sandboxState.showSandbox,
-                                    isSandboxInstalled = sandboxState.sandboxInstalled,
-                                    onNavigateToSandbox = { actions.onSelectTab(SettingsTab.Sandbox) },
-                                )
-                            }
+                                SettingsTab.Tools -> {
+                                    ToolsContent(
+                                        tools = filteredUiState.tools,
+                                        onToggleTool = subActions.onToggleTool,
+                                        mcpServers = filteredUiState.mcpServers,
+                                        onAddMcpServer = subActions.onAddMcpServer,
+                                        onRemoveMcpServer = subActions.onRemoveMcpServer,
+                                        onToggleMcpServer = subActions.onToggleMcpServer,
+                                        onRefreshMcpServer = subActions.onRefreshMcpServer,
+                                        showAddMcpServerDialog = filteredUiState.showAddMcpServerDialog,
+                                        onShowAddMcpServerDialog = subActions.onShowAddMcpServerDialog,
+                                        onAddPopularMcpServer = subActions.onAddPopularMcpServer,
+                                        skills = filteredUiState.skills,
+                                        onUninstallSkill = subActions.onUninstallSkill,
+                                        showAddSkillDialog = filteredUiState.showAddSkillDialog,
+                                        onShowAddSkillDialog = subActions.onShowAddSkillDialog,
+                                        onInstallGitHubSkill = subActions.onInstallGitHubSkill,
+                                        onInstallBrowsedSkill = subActions.onInstallBrowsedSkill,
+                                        isInstallingSkill = filteredUiState.isInstallingSkill,
+                                        skillInstallError = filteredUiState.skillInstallError,
+                                        browsableSkills = filteredUiState.browsableSkills,
+                                        isBrowsingSkills = filteredUiState.isBrowsingSkills,
+                                        browseSkillsFailed = filteredUiState.browseSkillsFailed,
+                                        showSkills = sandboxState.showSandbox,
+                                        isSandboxInstalled = sandboxState.sandboxInstalled,
+                                        onNavigateToSandbox = { openTab(SettingsTab.Sandbox) },
+                                    )
+                                }
 
-                            SettingsTab.Sandbox -> {
-                                SandboxSettingsCard(
-                                    sandboxState = sandboxState,
-                                    onToggleSandbox = onToggleSandbox,
-                                    onSetupSandbox = onSetupSandbox,
-                                    onCancelSandbox = onCancelSandbox,
-                                    onResetSandbox = onResetSandbox,
-                                    onInstallPackages = onInstallPackages,
-                                )
+                                SettingsTab.Sandbox -> {
+                                    SandboxSettingsCard(
+                                        sandboxState = sandboxState,
+                                        onToggleSandbox = onToggleSandbox,
+                                        onSetupSandbox = onSetupSandbox,
+                                        onCancelSandbox = onCancelSandbox,
+                                        onResetSandbox = onResetSandbox,
+                                        onInstallPackages = onInstallPackages,
+                                    )
+                                }
                             }
+                            Spacer(Modifier.height(24.dp))
                         }
-
-                        Spacer(Modifier.height(16.dp))
                     }
-
-                    Spacer(Modifier.weight(1f))
-
-                    BottomInfo()
                 }
                 VerticalScrollbarForScroll(
                     scrollState = settingsScrollState,
@@ -532,119 +397,46 @@ fun SettingsScreenContent(
         }
         SnackbarHost(
             hostState = snackbarHostState,
-            modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 16.dp),
+            modifier = Modifier.align(Alignment.BottomCenter).padding(16.dp),
         ) { data ->
-            Snackbar(snackbarData = data)
-        }
-    }
-}
-
-@Composable
-private fun TopBar(
-    onNavigateBack: () -> Unit,
-    onToggleSidebar: () -> Unit,
-    isSidebarExpanded: Boolean,
-) {
-    val scheme = MaterialTheme.colorScheme
-    Row(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        if (!isSidebarExpanded) {
-            IconButton(
-                onClick = onToggleSidebar,
-                modifier = Modifier.handCursor()
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Menu,
-                    contentDescription = "Expand sidebar",
-                    tint = scheme.onBackground
-                )
-            }
-            Spacer(Modifier.width(8.dp))
-        }
-
-        IconButton(
-            modifier = Modifier.handCursor(),
-            onClick = onNavigateBack,
-        ) {
-            Icon(
-                imageVector = BackIcon,
-                contentDescription = null,
-                tint = scheme.onBackground,
+            Snackbar(
+                snackbarData = data,
+                containerColor = MaxColors.Card,
+                contentColor = MaxColors.Text,
+                actionColor = MaxColors.Accent,
+                shape = RoundedCornerShape(MaxRadii.Card),
             )
         }
-
-        Spacer(Modifier.width(16.dp))
-
-        Text(
-            text = "Settings",
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold,
-            color = scheme.onBackground
-        )
-
-        Spacer(Modifier.weight(1f))
     }
 }
 
 @Composable
-private fun SettingsTabSelector(
-    tabs: ImmutableList<SettingsTab>,
-    currentTab: SettingsTab,
-    onSelectTab: (SettingsTab) -> Unit,
-) {
-    Surface(
-        modifier = Modifier.widthIn(max = 900.dp).fillMaxWidth().padding(vertical = 8.dp),
-        color = Color.Transparent,
-    ) {
-        Row(
-            modifier = Modifier
-                .padding(horizontal = 8.dp, vertical = 4.dp)
-                .horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            tabs.forEach { tab ->
-                val isSelected = currentTab == tab
-                Surface(
-                    modifier = Modifier
-                        .handCursor()
-                        .clip(CircleShape)
-                        .clickable { onSelectTab(tab) },
-                    shape = CircleShape,
-                    color = if (isSelected) {
-                        MaterialTheme.colorScheme.primary
-                    } else {
-                        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
-                    },
-                ) {
-                    Text(
-                        text = when (tab) {
-                            SettingsTab.General -> stringResource(Res.string.settings_tab_general)
-                            SettingsTab.Agent -> stringResource(Res.string.settings_tab_agent)
-                            SettingsTab.Services -> stringResource(Res.string.settings_tab_services)
-                            SettingsTab.Tools -> stringResource(Res.string.settings_tab_tools)
-                            SettingsTab.Sandbox -> stringResource(Res.string.settings_tab_sandbox)
-                            SettingsTab.Integrations -> stringResource(Res.string.settings_tab_integrations)
-                        },
-                        modifier = Modifier.padding(horizontal = 18.dp, vertical = 10.dp),
-                        color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
-                        style = MaterialTheme.typography.labelLarge.copy(fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium),
-                        maxLines = 1,
-                    )
-                }
-            }
-        }
-    }
+private fun settingsTabLabel(tab: SettingsTab): String = when (tab) {
+    SettingsTab.General -> stringResource(Res.string.settings_tab_general)
+    SettingsTab.Agent -> stringResource(Res.string.settings_tab_agent)
+    SettingsTab.Services -> stringResource(Res.string.settings_tab_services)
+    SettingsTab.Tools -> stringResource(Res.string.settings_tab_tools)
+    SettingsTab.Sandbox -> stringResource(Res.string.settings_tab_sandbox)
+    SettingsTab.Integrations -> stringResource(Res.string.settings_tab_integrations)
+}
+
+private fun settingsTabIcon(tab: SettingsTab): ImageVector = when (tab) {
+    SettingsTab.General -> MaxOutlineIcons.Settings
+    SettingsTab.Agent -> MaxOutlineIcons.Agent
+    SettingsTab.Services -> MaxOutlineIcons.Services
+    SettingsTab.Tools -> MaxOutlineIcons.Tools
+    SettingsTab.Sandbox -> MaxOutlineIcons.Sandbox
+    SettingsTab.Integrations -> MaxOutlineIcons.Integrations
 }
 
 @Composable
 private fun BottomInfo() {
     Text(
         text = stringResource(Res.string.settings_ai_mistakes_warning),
-        style = MaterialTheme.typography.bodySmall,
+        style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.sp),
         textAlign = TextAlign.Center,
-        color = MaterialTheme.colorScheme.onBackground,
+        color = MaxColors.Muted,
+        modifier = Modifier.fillMaxWidth().padding(24.dp),
     )
 }
 
@@ -656,7 +448,8 @@ internal fun SettingsCard(
     content: @Composable () -> Unit,
 ) {
     Card(
-        modifier = modifier,
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(MaxRadii.Card),
         colors = maxAdaptiveCardColors(),
         border = maxAdaptiveCardBorder(),
     ) {
@@ -692,8 +485,8 @@ internal fun ToggleableHeadline(
     ) {
         Text(
             text = title,
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onBackground,
+            style = MaterialTheme.typography.titleMedium.copy(fontSize = 16.sp),
+            color = MaxColors.Text,
             modifier = Modifier.weight(1f),
         )
         actions()
@@ -701,12 +494,19 @@ internal fun ToggleableHeadline(
             checked = checked,
             onCheckedChange = null,
             interactionSource = switchInteractionSource,
+            colors = SwitchDefaults.colors(
+                checkedThumbColor = MaxColors.Background,
+                checkedTrackColor = MaxColors.Accent,
+                uncheckedThumbColor = MaxColors.Muted,
+                uncheckedTrackColor = MaxColors.Outline,
+                uncheckedBorderColor = Color.Transparent,
+            ),
         )
     }
-    Spacer(Modifier.size(4.dp))
+    Spacer(Modifier.height(4.dp))
     Text(
         text = description,
         style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        color = MaxColors.Muted,
     )
 }

@@ -412,10 +412,10 @@ private fun EditorBody(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                TextButton(shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp), onClick = { onOpenExternal(editor.path) }, modifier = Modifier.handCursor()) {
+                TextButton(shape = androidx.compose.foundation.shape.CircleShape, onClick = { onOpenExternal(editor.path) }, modifier = Modifier.handCursor()) {
                     Text(stringResource(Res.string.sandbox_files_editor_open_in_app))
                 }
-                TextButton(shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp), onClick = { onLoadAsText(editor.path) }, modifier = Modifier.handCursor()) {
+                TextButton(shape = androidx.compose.foundation.shape.CircleShape, onClick = { onLoadAsText(editor.path) }, modifier = Modifier.handCursor()) {
                     Text(stringResource(Res.string.sandbox_files_editor_force_open_as_text))
                 }
             }
@@ -444,13 +444,13 @@ private fun EditorBody(
                 modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
                 horizontalArrangement = Arrangement.End,
             ) {
-                TextButton(shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp), 
+                TextButton(shape = androidx.compose.foundation.shape.CircleShape,
                     onClick = { onOpenExternal(editor.path) },
                     modifier = Modifier.handCursor(),
                 ) {
                     Text(stringResource(Res.string.sandbox_files_editor_open_externally))
                 }
-                TextButton(shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp), 
+                TextButton(shape = androidx.compose.foundation.shape.CircleShape,
                     onClick = onSave,
                     enabled = editor.dirty,
                     modifier = Modifier.handCursor(),
@@ -480,12 +480,12 @@ private fun DeleteConfirmDialog(
             Text(stringResource(messageRes))
         },
         confirmButton = {
-            TextButton(shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp), onClick = onConfirm, modifier = Modifier.handCursor()) {
+            TextButton(shape = androidx.compose.foundation.shape.CircleShape, onClick = onConfirm, modifier = Modifier.handCursor()) {
                 Text(stringResource(Res.string.sandbox_files_delete_confirm))
             }
         },
         dismissButton = {
-            TextButton(shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp), onClick = onDismiss, modifier = Modifier.handCursor()) {
+            TextButton(shape = androidx.compose.foundation.shape.CircleShape, onClick = onDismiss, modifier = Modifier.handCursor()) {
                 Text(stringResource(Res.string.sandbox_files_dialog_cancel))
             }
         },
@@ -514,12 +514,12 @@ private fun RenameDialog(
             )
         },
         confirmButton = {
-            TextButton(shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp), onClick = onConfirm, modifier = Modifier.handCursor()) {
+            TextButton(shape = androidx.compose.foundation.shape.CircleShape, onClick = onConfirm, modifier = Modifier.handCursor()) {
                 Text(stringResource(Res.string.sandbox_files_rename_confirm))
             }
         },
         dismissButton = {
-            TextButton(shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp), onClick = onDismiss, modifier = Modifier.handCursor()) {
+            TextButton(shape = androidx.compose.foundation.shape.CircleShape, onClick = onDismiss, modifier = Modifier.handCursor()) {
                 Text(stringResource(Res.string.sandbox_files_dialog_cancel))
             }
         },

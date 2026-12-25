@@ -109,7 +109,7 @@ internal fun McpServersSection(
             Spacer(Modifier.height(8.dp))
         }
 
-        OutlinedButton(shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp), 
+        OutlinedButton(shape = androidx.compose.foundation.shape.CircleShape,
             onClick = { onShowAddDialog(true) },
             modifier = Modifier.align(Alignment.CenterHorizontally).handCursor(),
         ) {
@@ -250,10 +250,10 @@ private fun McpServerCard(
                 Spacer(Modifier.height(8.dp))
 
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    TextButton(shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp), onClick = onRefresh, modifier = Modifier.handCursor()) {
+                    TextButton(shape = androidx.compose.foundation.shape.CircleShape, onClick = onRefresh, modifier = Modifier.handCursor()) {
                         Text(stringResource(Res.string.settings_mcp_refresh))
                     }
-                    TextButton(shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp), onClick = onRemove, modifier = Modifier.handCursor()) {
+                    TextButton(shape = androidx.compose.foundation.shape.CircleShape, onClick = onRemove, modifier = Modifier.handCursor()) {
                         Text(
                             text = stringResource(Res.string.settings_mcp_remove),
                             color = MaterialTheme.colorScheme.error,
@@ -281,6 +281,9 @@ private fun AddMcpServerDialog(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        containerColor = com.inspiredandroid.max.ui.MaxColors.Card,
+        contentColor = com.inspiredandroid.max.ui.MaxColors.Text,
+        tonalElevation = 0.dp,
     ) {
         val mcpScrollState = rememberScrollState()
         Box {
@@ -346,7 +349,7 @@ private fun AddMcpServerDialog(
                     Spacer(Modifier.height(4.dp))
                 }
 
-                TextButton(shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp), 
+                TextButton(shape = androidx.compose.foundation.shape.CircleShape,
                     onClick = { headers.add(HeaderEntry(key = "", value = "")) },
                     modifier = Modifier.handCursor(),
                 ) {
@@ -361,7 +364,7 @@ private fun AddMcpServerDialog(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.End,
                 ) {
-                    TextButton(shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp), 
+                    TextButton(shape = androidx.compose.foundation.shape.CircleShape,
                         onClick = {
                             val headerMap = headers
                                 .filter { it.key.isNotBlank() && it.value.isNotBlank() }

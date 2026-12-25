@@ -1,5 +1,6 @@
 package com.inspiredandroid.max.ui.settings
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -10,16 +11,20 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -39,12 +44,14 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.inspiredandroid.max.formatContextWindow
 import com.inspiredandroid.max.formatReleaseDate
+import com.inspiredandroid.max.ui.MaxColors
 import com.inspiredandroid.max.ui.MaxOutlinedTextField
+import com.inspiredandroid.max.ui.MaxRadii
 import com.inspiredandroid.max.ui.components.MaxSearchField
 import com.inspiredandroid.max.ui.components.VerticalScrollbarForGrid
 import com.inspiredandroid.max.ui.handCursor
+import com.inspiredandroid.max.ui.icons.MaxOutlineIcons
 import max.composeapp.generated.resources.Res
-import max.composeapp.generated.resources.ic_arrow_drop_down
 import max.composeapp.generated.resources.model_sort_context
 import max.composeapp.generated.resources.model_sort_date
 import max.composeapp.generated.resources.model_sort_score
@@ -53,7 +60,6 @@ import max.composeapp.generated.resources.settings_model_search
 import kotlinx.collections.immutable.ImmutableList
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.resources.vectorResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -81,9 +87,9 @@ internal fun ModelSelection(
                 trailingIcon = {
                     Icon(
                         modifier = Modifier.handCursor(),
-                        imageVector = vectorResource(Res.drawable.ic_arrow_drop_down),
+                        imageVector = MaxOutlineIcons.ChevronDown,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onBackground,
+                        tint = MaxColors.Text,
                     )
                 },
             )
@@ -98,6 +104,9 @@ internal fun ModelSelection(
         if (expanded) {
             ModalBottomSheet(
                 sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+                containerColor = MaxColors.Card,
+                contentColor = MaxColors.Text,
+                tonalElevation = 0.dp,
                 onDismissRequest = {
                     expanded = false
                 },
@@ -144,6 +153,19 @@ internal fun ModelSelection(
                             selected = sortOption == option,
                             onClick = { sortOption = option },
                             label = { Text(stringResource(option.labelRes)) },
+                            shape = CircleShape,
+                            colors = FilterChipDefaults.filterChipColors(
+                                containerColor = MaxColors.Background,
+                                labelColor = MaxColors.Muted,
+                                selectedContainerColor = MaxColors.Text,
+                                selectedLabelColor = MaxColors.Background,
+                            ),
+                            border = FilterChipDefaults.filterChipBorder(
+                                enabled = true,
+                                selected = sortOption == option,
+                                borderColor = MaxColors.Outline,
+                                selectedBorderColor = MaxColors.Text,
+                            ),
                             modifier = Modifier.handCursor(),
                         )
                     }
@@ -152,11 +174,11 @@ internal fun ModelSelection(
                 LaunchedEffect(sortOption) {
                     gridState.scrollToItem(0)
                 }
-                Box {
+                Box(modifier = Modifier.navigationBarsPadding()) {
                     LazyVerticalGrid(
                         GridCells.Adaptive(300.dp),
                         state = gridState,
-                        contentPadding = PaddingValues(8.dp),
+                        contentPadding = PaddingValues(start = 8.dp, end = 8.dp, top = 8.dp, bottom = 24.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
@@ -200,25 +222,17 @@ private fun ModelCard(model: SettingsModel, isSelected: Boolean, onClick: () -> 
     val detailText = listOfNotNull(releaseText, model.parameterCount, contextText)
         .joinToString("  ·  ").ifEmpty { null }
 
-    val primaryColor = if (isSelected) {
-        MaterialTheme.colorScheme.onPrimaryContainer
-    } else {
-        MaterialTheme.colorScheme.onSurface
-    }
-    val secondaryColor = if (isSelected) {
-        MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.7f)
-    } else {
-        MaterialTheme.colorScheme.onSurfaceVariant
-    }
+    val primaryColor = if (isSelected) MaxColors.Accent else MaxColors.Text
+    val secondaryColor = MaxColors.Muted
     Card(
-        modifier = Modifier.handCursor().clip(CardDefaults.shape).clickable { onClick() },
-        shape = CardDefaults.shape,
+        modifier = Modifier
+            .handCursor()
+            .clip(RoundedCornerShape(MaxRadii.Field))
+            .clickable { onClick() },
+        shape = RoundedCornerShape(MaxRadii.Field),
+        border = BorderStroke(1.dp, if (isSelected) MaxColors.Accent else MaxColors.Outline),
         colors = CardDefaults.cardColors(
-            containerColor = if (isSelected) {
-                MaterialTheme.colorScheme.primaryContainer
-            } else {
-                MaterialTheme.colorScheme.surfaceContainerHigh
-            },
+            containerColor = MaxColors.Background,
         ),
     ) {
         Column(
@@ -264,17 +278,7 @@ private fun ModelCard(model: SettingsModel, isSelected: Boolean, onClick: () -> 
 }
 
 private fun arenaScoreColor(score: Int): Color = when {
-    score >= 1400 -> Color(0xFF2E7D32)
-
-    // green 800
-    score >= 1350 -> Color(0xFF558B2F)
-
-    // light green 800
-    score >= 1300 -> Color(0xFF9E9D24)
-
-    // lime 800
-    score >= 1250 -> Color(0xFFF9A825)
-
-    // yellow 800
-    else -> Color(0xFFEF6C00) // orange 800
+    score >= 1350 -> MaxColors.Ok
+    score >= 1250 -> MaxColors.Accent
+    else -> MaxColors.Warning
 }

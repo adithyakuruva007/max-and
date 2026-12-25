@@ -5,16 +5,17 @@ package com.inspiredandroid.max.ui.components
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RangeSlider
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import com.inspiredandroid.max.ui.MaxColors
 import com.inspiredandroid.max.ui.handCursor
 
 @Composable
@@ -80,21 +81,22 @@ private fun MaxSliderThumb() {
     Box(
         modifier = Modifier
             .size(20.dp)
-            .background(MaterialTheme.colorScheme.primary, RoundedCornerShape(4.dp)),
+            .clip(CircleShape)
+            .background(MaxColors.Accent, CircleShape),
     )
 }
 
 @Composable
 private fun maxSliderColors() = SliderDefaults.colors(
-    thumbColor = MaterialTheme.colorScheme.primary,
-    activeTrackColor = MaterialTheme.colorScheme.primary,
-    inactiveTrackColor = MaterialTheme.colorScheme.surfaceVariant,
+    thumbColor = MaxColors.Accent,
+    activeTrackColor = MaxColors.Accent,
+    inactiveTrackColor = MaxColors.Outline,
     activeTickColor = Color.Transparent,
     inactiveTickColor = Color.Transparent,
 )
 
 @Composable
 private fun maxSliderTrackColors() = SliderDefaults.colors(
-    activeTrackColor = MaterialTheme.colorScheme.primary,
-    inactiveTrackColor = MaterialTheme.colorScheme.surfaceVariant,
+    activeTrackColor = MaxColors.Accent,
+    inactiveTrackColor = MaxColors.Outline,
 )

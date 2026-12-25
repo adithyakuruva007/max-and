@@ -2,14 +2,17 @@
 
 package com.inspiredandroid.max.ui.settings
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -20,25 +23,16 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -49,21 +43,19 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.Alignment.Companion.CenterHorizontally
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.inspiredandroid.max.data.Service
 import com.inspiredandroid.max.formatFileSize
 import com.inspiredandroid.max.inference.DevicePerformance
@@ -72,15 +64,20 @@ import com.inspiredandroid.max.inference.LocalModel
 import com.inspiredandroid.max.inference.calculateDevicePerformance
 import com.inspiredandroid.max.inference.estimateGpuMemoryMb
 import com.inspiredandroid.max.ui.MaxClearableTextField
+import com.inspiredandroid.max.ui.MaxColors
+import com.inspiredandroid.max.ui.MaxRadii
+import com.inspiredandroid.max.ui.components.MaxGroupedCard
+import com.inspiredandroid.max.ui.components.MaxPillButton
 import com.inspiredandroid.max.ui.components.MaxSlider
+import com.inspiredandroid.max.ui.components.MaxStatusDot
 import com.inspiredandroid.max.ui.components.VerticalScrollbarForScroll
 import com.inspiredandroid.max.ui.handCursor
-import com.inspiredandroid.max.ui.icons.DragIndicator
-import com.inspiredandroid.max.ui.maxAdaptiveCardBorder
-import com.inspiredandroid.max.ui.maxAdaptiveCardColors
-import com.inspiredandroid.max.ui.maxAdaptiveCardSurface
+import com.inspiredandroid.max.ui.icons.MaxOutlineIcons
+import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.ImmutableMap
+import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.persistentMapOf
 import max.composeapp.generated.resources.Res
-import max.composeapp.generated.resources.ic_arrow_drop_down
 import max.composeapp.generated.resources.litert_cancel
 import max.composeapp.generated.resources.litert_context_size
 import max.composeapp.generated.resources.litert_download
@@ -98,8 +95,6 @@ import max.composeapp.generated.resources.settings_add_service
 import max.composeapp.generated.resources.settings_api_key_label
 import max.composeapp.generated.resources.settings_api_key_optional_label
 import max.composeapp.generated.resources.settings_base_url_label
-
-
 import max.composeapp.generated.resources.settings_openai_compatible_or_other_service
 import max.composeapp.generated.resources.settings_openai_compatible_providers
 import max.composeapp.generated.resources.settings_openai_compatible_setup_ollama
@@ -113,10 +108,6 @@ import max.composeapp.generated.resources.settings_status_error_connection_faile
 import max.composeapp.generated.resources.settings_status_error_invalid_key
 import max.composeapp.generated.resources.settings_status_error_quota_exhausted
 import max.composeapp.generated.resources.settings_status_error_rate_limited
-import kotlinx.collections.immutable.ImmutableList
-import kotlinx.collections.immutable.ImmutableMap
-import kotlinx.collections.immutable.persistentListOf
-import kotlinx.collections.immutable.persistentMapOf
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
 import sh.calvin.reorderable.ReorderableColumn
@@ -126,114 +117,107 @@ import kotlin.math.roundToInt
 internal fun ServicesContent(uiState: SettingsUiState, actions: SettingsActions) {
     var showAddServiceSheet by remember { mutableStateOf(false) }
 
-    // Configured services list
     val entries = uiState.configuredServices
-    ReorderableColumn(
-        list = entries,
-        onSettle = { fromIndex, toIndex ->
-            val ids = entries.map { it.instanceId }.toMutableList()
-            ids.add(toIndex, ids.removeAt(fromIndex))
-            actions.onReorderServices(ids)
-        },
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) { _, entry, isDragging ->
-        key(entry.instanceId) {
-            ReorderableItem {
-                ConfiguredServiceCardContent(
-                    entry = entry,
-                    isExpanded = uiState.expandedServiceId == entry.instanceId,
-                    onExpand = { actions.onExpandService(if (uiState.expandedServiceId == entry.instanceId) null else entry.instanceId) },
-                    onChangeApiKey = { apiKey -> actions.onChangeApiKey(entry.instanceId, apiKey) },
-                    onChangeBaseUrl = { baseUrl -> actions.onChangeBaseUrl(entry.instanceId, baseUrl) },
-                    onSelectModel = { modelId -> actions.onSelectModel(entry.instanceId, modelId) },
-                    onRemove = { actions.onRemoveService(entry.instanceId) },
-                    isDragging = isDragging,
-                    dragHandleModifier = if (entries.size >= 2) Modifier.draggableHandle() else null,
-                    localAvailableModels = uiState.localAvailableModels,
-                    totalDeviceMemoryBytes = uiState.totalDeviceMemoryBytes,
-                    localFreeSpaceBytes = uiState.localFreeSpaceBytes,
-                    localDownloadingModelId = uiState.localDownloadingModelId,
-                    localDownloadProgress = uiState.localDownloadProgress,
-                    localDownloadError = uiState.localDownloadError,
-                    onDownloadLocalModel = actions.onDownloadLocalModel,
-                    onCancelLocalModelDownload = actions.onCancelLocalModelDownload,
-                    onDeleteLocalModel = actions.onDeleteLocalModel,
-                    onChangeModelContextTokens = actions.onChangeModelContextTokens,
-                    modelContextTokens = uiState.modelContextTokens,
-                )
+    if (entries.isNotEmpty()) {
+        // Reference: all configured services inside ONE grouped card.
+        MaxGroupedCard {
+            ReorderableColumn(
+                list = entries,
+                onSettle = { fromIndex, toIndex ->
+                    val ids = entries.map { it.instanceId }.toMutableList()
+                    ids.add(toIndex, ids.removeAt(fromIndex))
+                    actions.onReorderServices(ids)
+                },
+                verticalArrangement = Arrangement.spacedBy(0.dp),
+            ) { _, entry, isDragging ->
+                key(entry.instanceId) {
+                    ReorderableItem {
+                        ConfiguredServiceRow(
+                            entry = entry,
+                            isExpanded = uiState.expandedServiceId == entry.instanceId,
+                            onExpand = {
+                                actions.onExpandService(
+                                    if (uiState.expandedServiceId == entry.instanceId) null else entry.instanceId,
+                                )
+                            },
+                            onChangeApiKey = { apiKey -> actions.onChangeApiKey(entry.instanceId, apiKey) },
+                            onChangeBaseUrl = { baseUrl -> actions.onChangeBaseUrl(entry.instanceId, baseUrl) },
+                            onSelectModel = { modelId -> actions.onSelectModel(entry.instanceId, modelId) },
+                            onRemove = { actions.onRemoveService(entry.instanceId) },
+                            isDragging = isDragging,
+                            dragHandleModifier = if (entries.size >= 2) Modifier.draggableHandle() else null,
+                            localAvailableModels = uiState.localAvailableModels,
+                            totalDeviceMemoryBytes = uiState.totalDeviceMemoryBytes,
+                            localFreeSpaceBytes = uiState.localFreeSpaceBytes,
+                            localDownloadingModelId = uiState.localDownloadingModelId,
+                            localDownloadProgress = uiState.localDownloadProgress,
+                            localDownloadError = uiState.localDownloadError,
+                            onDownloadLocalModel = actions.onDownloadLocalModel,
+                            onCancelLocalModelDownload = actions.onCancelLocalModelDownload,
+                            onDeleteLocalModel = actions.onDeleteLocalModel,
+                            onChangeModelContextTokens = actions.onChangeModelContextTokens,
+                            modelContextTokens = uiState.modelContextTokens,
+                        )
+                    }
+                }
             }
         }
     }
 
     if (uiState.availableServicesToAdd.isNotEmpty()) {
-        Spacer(Modifier.height(12.dp))
-        OutlinedButton(shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp), onClick = { showAddServiceSheet = true }, modifier = Modifier.handCursor()) {
-            Text(stringResource(Res.string.settings_add_service))
-        }
+        Spacer(Modifier.height(16.dp))
+        MaxPillButton(
+            text = stringResource(Res.string.settings_add_service),
+            icon = MaxOutlineIcons.Plus,
+            onClick = { showAddServiceSheet = true },
+            modifier = Modifier.fillMaxWidth(),
+        )
     }
 
-    // Add service bottom sheet
     if (showAddServiceSheet) {
         ModalBottomSheet(
             onDismissRequest = { showAddServiceSheet = false },
             sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+            containerColor = MaxColors.Card,
+            contentColor = MaxColors.Text,
+            tonalElevation = 0.dp,
         ) {
             val addServiceScrollState = rememberScrollState()
             Box {
-                Column(modifier = Modifier.verticalScroll(addServiceScrollState).padding(16.dp)) {
+                Column(
+                    modifier = Modifier
+                        .verticalScroll(addServiceScrollState)
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                ) {
                     val services = uiState.availableServicesToAdd
-                    services.forEachIndexed { index, service ->
-                        val isFirst = index == 0
-                        val isLast = index == services.lastIndex
-                        val itemShape = RoundedCornerShape(
-                            topStart = if (isFirst) 12.dp else 0.dp,
-                            topEnd = if (isFirst) 12.dp else 0.dp,
-                            bottomStart = if (isLast) 12.dp else 0.dp,
-                            bottomEnd = if (isLast) 12.dp else 0.dp,
-                        )
-                        val isSpecial = service.isOnDevice || service is Service.OpenAICompatible || service is Service.OllamaLocal || service is Service.AtlasCloud
-                        Surface(
-                            onClick = {
-                                actions.onAddService(service)
-                                showAddServiceSheet = false
-                            },
-                            modifier = Modifier.fillMaxWidth().handCursor(),
-                            shape = itemShape,
-                            color = MaterialTheme.colorScheme.surfaceContainer,
-                        ) {
-                            Row(
-                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(36.dp)
-                                        .then(
-                                            if (isSpecial) {
-                                                Modifier.background(
-                                                    color = MaterialTheme.colorScheme.surfaceContainerHighest,
-                                                    shape = RoundedCornerShape(8.dp),
-                                                )
-                                            } else {
-                                                Modifier
-                                            },
-                                        ),
-                                    contentAlignment = Alignment.Center,
-                                ) {
-                                    Icon(
-                                        imageVector = vectorResource(service.icon),
-                                        contentDescription = null,
-                                        modifier = Modifier.size(20.dp),
-                                        tint = MaterialTheme.colorScheme.onBackground,
-                                    )
+                    services.forEach { service ->
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .defaultMinSize(minHeight = 56.dp)
+                                .clip(RoundedCornerShape(14.dp))
+                                .clickable {
+                                    actions.onAddService(service)
+                                    showAddServiceSheet = false
                                 }
-                                Spacer(Modifier.width(12.dp))
-                                Text(
-                                    text = service.displayName,
-                                    style = MaterialTheme.typography.bodyLarge,
-                                    color = MaterialTheme.colorScheme.onBackground,
-                                )
-                            }
+                                .handCursor()
+                                .padding(horizontal = 12.dp, vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(14.dp),
+                        ) {
+                            Icon(
+                                imageVector = vectorResource(service.icon),
+                                contentDescription = null,
+                                modifier = Modifier.size(22.dp),
+                                tint = MaxColors.Text,
+                            )
+                            Text(
+                                text = service.displayName,
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = MaxColors.Text,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
                         }
                     }
                     Spacer(Modifier.height(16.dp))
@@ -248,7 +232,7 @@ internal fun ServicesContent(uiState: SettingsUiState, actions: SettingsActions)
 }
 
 @Composable
-private fun ConfiguredServiceCardContent(
+private fun ConfiguredServiceRow(
     entry: ConfiguredServiceEntry,
     isExpanded: Boolean,
     onExpand: () -> Unit,
@@ -270,76 +254,114 @@ private fun ConfiguredServiceCardContent(
     onChangeModelContextTokens: (String, Int) -> Unit = { _, _ -> },
     modelContextTokens: ImmutableMap<String, Int> = persistentMapOf(),
 ) {
+    val dragHighlight = if (isDragging) {
+        Modifier
+            .background(MaxColors.Background.copy(alpha = 0.35f), RoundedCornerShape(MaxRadii.Card))
+            .border(BorderStroke(1.dp, MaxColors.Outline), RoundedCornerShape(MaxRadii.Card))
+    } else {
+        Modifier
+    }
+
+    val dotColor = when (entry.connectionStatus) {
+        ConnectionStatus.Connected -> MaxColors.Ok
+        ConnectionStatus.Checking,
+        ConnectionStatus.Unknown,
+        ConnectionStatus.ErrorQuotaExhausted,
+        -> MaxColors.Warning
+        ConnectionStatus.ErrorInvalidKey,
+        ConnectionStatus.ErrorRateLimited,
+        ConnectionStatus.ErrorConnectionFailed,
+        ConnectionStatus.Error,
+        -> MaxColors.Error
+    }
+
+    val statusDescription = when (entry.connectionStatus) {
+        ConnectionStatus.Connected -> stringResource(Res.string.settings_status_connected)
+        ConnectionStatus.Checking -> stringResource(Res.string.settings_status_checking)
+        ConnectionStatus.Unknown -> "Status unknown"
+        ConnectionStatus.ErrorQuotaExhausted -> stringResource(Res.string.settings_status_error_quota_exhausted)
+        ConnectionStatus.ErrorInvalidKey -> stringResource(Res.string.settings_status_error_invalid_key)
+        ConnectionStatus.ErrorRateLimited -> stringResource(Res.string.settings_status_error_rate_limited)
+        ConnectionStatus.ErrorConnectionFailed -> stringResource(Res.string.settings_status_error_connection_failed)
+        ConnectionStatus.Error -> stringResource(Res.string.settings_status_error)
+    }
+
+    val chevronRotation by animateFloatAsState(
+        targetValue = if (isExpanded) 180f else 0f,
+        label = "serviceChevronRotation",
+    )
+
     Column(
         modifier = Modifier
-            .maxAdaptiveCardSurface()
             .fillMaxWidth()
-            .clickable { onExpand() }
-            .handCursor(),
+            .then(dragHighlight),
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            // Header row
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                // Drag handle
-                if (dragHandleModifier != null) {
-                    Icon(
-                        imageVector = Icons.Rounded.DragIndicator,
-                        contentDescription = stringResource(Res.string.settings_reorder_content_description),
-                        modifier = dragHandleModifier.handCursor(),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    Spacer(Modifier.width(8.dp))
-                }
-
-                // Connection status dot
-                val dotColor = when (entry.connectionStatus) {
-                    ConnectionStatus.Connected -> StatusColorConnected
-                    ConnectionStatus.Checking -> StatusColorChecking
-                    ConnectionStatus.Unknown -> StatusColorUnknown
-                    else -> StatusColorError
-                }
-                Box(
-                    modifier = Modifier
-                        .size(10.dp)
-                        .clip(RoundedCornerShape(3.dp))
-                        .background(dotColor),
-                )
-
-                Spacer(Modifier.width(12.dp))
-
-                // Service name and model
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = entry.service.displayName,
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onBackground,
-                    )
-                    if (entry.selectedModel != null) {
-                        Text(
-                            text = entry.selectedModel.id,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
-                }
-
-                // Expand/collapse chevron
-                Icon(
-                    imageVector = vectorResource(Res.drawable.ic_arrow_drop_down),
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .defaultMinSize(minHeight = 64.dp)
+                .clickable { onExpand() }
+                .handCursor()
+                .padding(horizontal = 16.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            // Drag handle (reference 6-dot outline icon)
+            val handleBaseModifier = if (dragHandleModifier != null) {
+                dragHandleModifier.handCursor()
+            } else {
+                Modifier
             }
+            val reorderLabel = stringResource(Res.string.settings_reorder_content_description)
+            Icon(
+                imageVector = MaxOutlineIcons.DragHandle,
+                contentDescription = "$reorderLabel ${entry.service.displayName}",
+                modifier = handleBaseModifier.size(22.dp),
+                tint = if (dragHandleModifier != null) MaxColors.Text else MaxColors.Muted.copy(alpha = 0.5f),
+            )
+
+            // Service name and model id
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = entry.service.displayName,
+                    style = MaterialTheme.typography.bodyLarge.copy(fontSize = 16.sp),
+                    color = MaxColors.Text,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                if (entry.selectedModel != null && entry.selectedModel.id.isNotBlank()) {
+                    Text(
+                        text = entry.selectedModel.id,
+                        style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.sp),
+                        color = MaxColors.Muted,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+
+            // Status dot (with required contentDescription)
+            MaxStatusDot(
+                color = dotColor,
+                contentDescription = "${entry.service.displayName}: $statusDescription",
+            )
+
+            // Expand/collapse chevron
+            Icon(
+                imageVector = MaxOutlineIcons.ChevronDown,
+                contentDescription = if (isExpanded) "Collapse" else "Expand",
+                tint = MaxColors.Text,
+                modifier = Modifier.size(22.dp).rotate(chevronRotation),
+            )
         }
 
-        // Expanded content
         if (isExpanded) {
-            Column(modifier = Modifier.padding(horizontal = 16.dp).padding(bottom = 16.dp)) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp)
+                    .padding(bottom = 16.dp),
+            ) {
                 if (entry.service.isOnDevice) {
                     LiteRTSettings(
                         selectedModel = entry.selectedModel,
@@ -384,19 +406,19 @@ private fun ConfiguredServiceCardContent(
 
                 Spacer(Modifier.height(12.dp))
 
-                // Remove action
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.End,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    TextButton(shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp), 
+                    TextButton(
+                        shape = CircleShape,
                         onClick = onRemove,
                         modifier = Modifier.handCursor(),
                     ) {
                         Text(
                             text = stringResource(Res.string.settings_remove_service),
-                            color = MaterialTheme.colorScheme.error,
+                            color = MaxColors.Error,
                         )
                     }
                 }
@@ -430,10 +452,9 @@ private fun ServiceSettings(
 
     Spacer(Modifier.height(8.dp))
 
-    val linkColor = MaterialTheme.colorScheme.primary
-
+    val linkColor = MaxColors.Accent
     val copyApiKeyPromptString = stringResource(Res.string.settings_sign_in_copy_api_key_from)
-    val annotatedString = remember(apiKeyUrl, apiKeyUrlDisplay) {
+    val annotatedString = remember(apiKeyUrl, apiKeyUrlDisplay, linkColor) {
         buildAnnotatedString {
             append(copyApiKeyPromptString)
             append(" ")
@@ -447,7 +468,8 @@ private fun ServiceSettings(
     Text(
         annotatedString,
         modifier = Modifier.fillMaxWidth(),
-        color = MaterialTheme.colorScheme.onBackground,
+        style = MaterialTheme.typography.bodySmall,
+        color = MaxColors.Muted,
     )
 
     Spacer(Modifier.height(16.dp))
@@ -475,7 +497,7 @@ private fun OpenAICompatibleSettings(
         label = {
             Text(
                 stringResource(Res.string.settings_base_url_label),
-                color = MaterialTheme.colorScheme.onBackground,
+                color = MaxColors.Muted,
             )
         },
         singleLine = true,
@@ -484,7 +506,7 @@ private fun OpenAICompatibleSettings(
         Text(
             text = "${baseUrl.trimEnd('/')}${service.chatUrl}",
             style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = MaxColors.Muted,
             modifier = Modifier.fillMaxWidth().padding(start = 16.dp, top = 4.dp),
         )
     }
@@ -504,7 +526,7 @@ private fun OpenAICompatibleSettings(
 
     Spacer(Modifier.height(8.dp))
 
-    val linkColor = MaterialTheme.colorScheme.primary
+    val linkColor = MaxColors.Accent
     val setupOllamaText = stringResource(Res.string.settings_openai_compatible_setup_ollama)
     val orOtherServiceText = stringResource(Res.string.settings_openai_compatible_or_other_service)
     val providersText = stringResource(Res.string.settings_openai_compatible_providers)
@@ -530,7 +552,8 @@ private fun OpenAICompatibleSettings(
     Text(
         annotatedString,
         modifier = Modifier.fillMaxWidth(),
-        color = MaterialTheme.colorScheme.onBackground,
+        style = MaterialTheme.typography.bodySmall,
+        color = MaxColors.Muted,
     )
 
     Spacer(Modifier.height(16.dp))
@@ -562,7 +585,7 @@ private fun LiteRTSettings(
     Text(
         text = stringResource(Res.string.litert_on_device_description),
         style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        color = MaxColors.Muted,
     )
 
     Spacer(Modifier.height(4.dp))
@@ -570,7 +593,7 @@ private fun LiteRTSettings(
     Text(
         text = stringResource(Res.string.litert_tool_support),
         style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        color = MaxColors.Muted,
     )
 
     Spacer(Modifier.height(12.dp))
@@ -589,19 +612,26 @@ private fun LiteRTSettings(
         val performance = calculateDevicePerformance(totalDeviceMemoryBytes, estimatedMemoryMb)
 
         Surface(
-            modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
-            shape = RoundedCornerShape(8.dp),
-            tonalElevation = if (isSelected) 3.dp else 1.dp,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 4.dp),
+            shape = RoundedCornerShape(MaxRadii.Field),
+            color = MaxColors.Background,
+            border = BorderStroke(1.dp, if (isSelected) MaxColors.Accent else MaxColors.Outline),
+            shadowElevation = 0.dp,
+            tonalElevation = 0.dp,
         ) {
             Column(modifier = Modifier.padding(12.dp)) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
                     if (isDownloaded) {
                         RadioButton(
                             selected = isSelected,
                             onClick = { onSelectModel(model.id) },
                             modifier = Modifier.size(20.dp),
+                            colors = RadioButtonDefaults.colors(
+                                selectedColor = MaxColors.Accent,
+                                unselectedColor = MaxColors.Muted,
+                            ),
                         )
                         Spacer(Modifier.width(8.dp))
                     }
@@ -613,15 +643,13 @@ private fun LiteRTSettings(
                                 model.displayName
                             },
                             style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onBackground,
+                            color = MaxColors.Text,
                         )
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(
                                 text = formatFileSize(model.sizeBytes),
                                 style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                color = MaxColors.Muted,
                             )
                             Spacer(Modifier.width(8.dp))
                             DevicePerformanceLabel(performance)
@@ -633,18 +661,20 @@ private fun LiteRTSettings(
                             modifier = Modifier.handCursor(),
                         ) {
                             Icon(
-                                imageVector = Icons.Default.Delete,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                imageVector = MaxOutlineIcons.Trash,
+                                contentDescription = "Delete model",
+                                tint = MaxColors.Muted,
+                                modifier = Modifier.size(20.dp),
                             )
                         }
                     } else if (!isDownloading) {
-                        TextButton(shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp), 
+                        TextButton(
+                            shape = CircleShape,
                             onClick = { onDownloadModel(model) },
                             modifier = Modifier.handCursor(),
                             enabled = downloadingModelId == null,
                         ) {
-                            Text(stringResource(Res.string.litert_download))
+                            Text(stringResource(Res.string.litert_download), color = MaxColors.Accent)
                         }
                     }
                 }
@@ -652,7 +682,7 @@ private fun LiteRTSettings(
                 Text(
                     text = stringResource(Res.string.litert_context_size, "${contextTokens / 1024}K"),
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = MaxColors.Muted,
                 )
                 MaxSlider(
                     value = contextSliderValue,
@@ -668,6 +698,8 @@ private fun LiteRTSettings(
                     LinearProgressIndicator(
                         progress = { downloadProgress },
                         modifier = Modifier.fillMaxWidth(),
+                        color = MaxColors.Accent,
+                        trackColor = MaxColors.Outline,
                     )
                     Spacer(Modifier.height(4.dp))
                     Row(
@@ -678,15 +710,17 @@ private fun LiteRTSettings(
                         Text(
                             text = "${(downloadProgress * 100).toInt()}%",
                             style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            color = MaxColors.Muted,
                         )
-                        TextButton(shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp), 
+                        TextButton(
+                            shape = CircleShape,
                             onClick = onCancelDownload,
                             modifier = Modifier.handCursor(),
                         ) {
                             Text(
                                 text = stringResource(Res.string.litert_cancel),
                                 style = MaterialTheme.typography.labelSmall,
+                                color = MaxColors.Muted,
                             )
                         }
                     }
@@ -706,7 +740,7 @@ private fun LiteRTSettings(
                 },
             ),
             style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.error,
+            color = MaxColors.Error,
         )
     }
 
@@ -715,7 +749,7 @@ private fun LiteRTSettings(
     Text(
         text = stringResource(Res.string.litert_free_space, formatFileSize(freeSpaceBytes)),
         style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        color = MaxColors.Muted,
     )
 }
 
@@ -725,19 +759,19 @@ private fun DevicePerformanceLabel(performance: DevicePerformance) {
         DevicePerformance.GOOD -> Text(
             text = stringResource(Res.string.litert_performance_good),
             style = MaterialTheme.typography.labelSmall,
-            color = StatusColorConnected,
+            color = MaxColors.Ok,
         )
 
         DevicePerformance.OK -> Text(
             text = stringResource(Res.string.litert_performance_ok),
             style = MaterialTheme.typography.labelSmall,
-            color = StatusColorChecking,
+            color = MaxColors.Warning,
         )
 
         DevicePerformance.POOR -> Text(
             text = stringResource(Res.string.litert_performance_poor),
             style = MaterialTheme.typography.labelSmall,
-            color = StatusColorError,
+            color = MaxColors.Error,
         )
     }
 }
@@ -753,15 +787,15 @@ private fun ConnectionStatusIndicator(status: ConnectionStatus) {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 CircularProgressIndicator(
-                    modifier = Modifier.size(16.dp),
+                    modifier = Modifier.size(14.dp),
                     strokeWidth = 2.dp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = MaxColors.Warning,
                 )
                 Spacer(Modifier.width(8.dp))
                 Text(
                     text = stringResource(Res.string.settings_status_checking),
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = MaxColors.Warning,
                 )
             }
         }
@@ -771,38 +805,33 @@ private fun ConnectionStatusIndicator(status: ConnectionStatus) {
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(
-                    imageVector = Icons.Default.CheckCircle,
-                    contentDescription = null,
-                    modifier = Modifier.size(16.dp),
-                    tint = MaterialTheme.colorScheme.primary,
+                MaxStatusDot(
+                    color = MaxColors.Ok,
+                    contentDescription = stringResource(Res.string.settings_status_connected),
                 )
                 Spacer(Modifier.width(8.dp))
                 Text(
                     text = stringResource(Res.string.settings_status_connected),
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.primary,
+                    color = MaxColors.Ok,
                 )
             }
         }
 
         ConnectionStatus.ErrorQuotaExhausted -> {
-            val warningColor = Color(0xFFFF9800)
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(
-                    imageVector = Icons.Default.Warning,
-                    contentDescription = null,
-                    modifier = Modifier.size(16.dp),
-                    tint = warningColor,
+                MaxStatusDot(
+                    color = MaxColors.Warning,
+                    contentDescription = stringResource(Res.string.settings_status_error_quota_exhausted),
                 )
                 Spacer(Modifier.width(8.dp))
                 Text(
                     text = stringResource(Res.string.settings_status_error_quota_exhausted),
                     style = MaterialTheme.typography.bodySmall,
-                    color = warningColor,
+                    color = MaxColors.Warning,
                 )
             }
         }
@@ -822,17 +851,15 @@ private fun ConnectionStatusIndicator(status: ConnectionStatus) {
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(
-                    imageVector = Icons.Default.Warning,
-                    contentDescription = null,
-                    modifier = Modifier.size(16.dp),
-                    tint = MaterialTheme.colorScheme.error,
+                MaxStatusDot(
+                    color = MaxColors.Error,
+                    contentDescription = errorMessage,
                 )
                 Spacer(Modifier.width(8.dp))
                 Text(
                     text = errorMessage,
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.error,
+                    color = MaxColors.Error,
                 )
             }
         }
@@ -854,7 +881,7 @@ private fun ApiKeyField(
         label = {
             Text(
                 labelText,
-                color = MaterialTheme.colorScheme.onBackground,
+                color = MaxColors.Muted,
             )
         },
         singleLine = singleLine,
