@@ -277,9 +277,11 @@ fun SettingsScreenContent(
             AnimatedContent(
                 targetState = activeTab,
                 transitionSpec = {
-                    val isBackToList = initialState != null && targetState == null
-                    val isTabOrderBack = initialState != null && targetState != null &&
-                        targetState.ordinal < initialState.ordinal
+                    val fromTab = initialState
+                    val toTab = targetState
+                    val isBackToList = fromTab != null && toTab == null
+                    val isTabOrderBack = fromTab != null && toTab != null &&
+                        toTab.ordinal < fromTab.ordinal
                     if (isBackToList || isTabOrderBack) {
                         MaxMotion.sharedAxisXBack()
                     } else {
