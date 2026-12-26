@@ -86,6 +86,7 @@ internal fun ChatHistorySheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
         containerColor = MaxColors.Card,
         contentColor = MaxColors.Text,
         tonalElevation = 0.dp,

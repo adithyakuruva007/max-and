@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -178,16 +179,17 @@ internal fun ServicesContent(uiState: SettingsUiState, actions: SettingsActions)
         ModalBottomSheet(
             onDismissRequest = { showAddServiceSheet = false },
             sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+            shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
             containerColor = MaxColors.Card,
             contentColor = MaxColors.Text,
             tonalElevation = 0.dp,
         ) {
             val addServiceScrollState = rememberScrollState()
-            Box {
+            Box(modifier = Modifier.navigationBarsPadding()) {
                 Column(
                     modifier = Modifier
                         .verticalScroll(addServiceScrollState)
-                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                        .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 16.dp),
                 ) {
                     val services = uiState.availableServicesToAdd
                     services.forEach { service ->

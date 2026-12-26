@@ -10,8 +10,8 @@ The UI avoids shadows, tonal elevation tinting, gradients, and blue accents. Typ
 
 - **Unified dark palette**: The application renders the flat dark reference palette across mobile and desktop regardless of system light/dark preference. System status and navigation bars always use light icons over transparent bars so controls remain readable against `#1A1A1E`.
 - **Pre-Compose launch frame**: Both day and night Android window styles set the window background to `#1A1A1E` to avoid a white or mismatched flash during cold start.
-- **Navigation chrome**: Home uses a centered header with round outline buttons (`48dp`), a 10-ray sunburst emblem, and a flat composer whose primary round button transitions between voice input (empty), send (text entered), and stop (loading). Settings opens a vertical grouped list where each section navigates to its own screen with back navigation.
-- **Accessibility**: Connection status dots in Services carry explicit content descriptions matching each connection state. All modal bottom sheets and dialogs use flat `#242428` surfaces with zero tonal elevation and respect navigation bar insets.
+- **Navigation chrome**: Home uses a centered header with round outline buttons (`48dp`), the original Max logo displayed statically (no spinning), and a flat composer whose bottom-right controls show the active provider logo button (opening the service selector popup) beside the primary round button that transitions between voice input (empty), send (text entered), and stop (loading). Settings opens a vertical grouped list where each section navigates to its own screen with back navigation.
+- **Accessibility & menus**: Connection status dots in Services carry explicit content descriptions matching each connection state. All modal bottom sheets and dialogs use flat `#242428` surfaces with zero tonal elevation and normal `20dp` top corners (avoiding arched clipping); dropdown menus use `12dp` corners and respect safe insets.
 - **Iconography**: Core navigation and action controls share a single outline stroke icon style (`24×24` viewport, `1.8` stroke weight, rounded caps and joins).
 
 ## Component guidance

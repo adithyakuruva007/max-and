@@ -21,7 +21,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.inspiredandroid.max.ui.MaxColors
-import com.inspiredandroid.max.ui.components.MaxSunLogo
+import com.inspiredandroid.max.ui.components.LogoAnimation
 import max.composeapp.generated.resources.Res
 import max.composeapp.generated.resources.privacy_agree_prefix
 import max.composeapp.generated.resources.privacy_policy
@@ -38,8 +38,8 @@ internal fun EmptyState(
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        MaxSunLogo(size = 72.dp, contentDescription = "Max Logo")
-        Spacer(Modifier.height(24.dp))
+        LogoAnimation(size = 144.dp)
+        Spacer(Modifier.height(16.dp))
         Text(
             text = stringResource(Res.string.welcome_message),
             style = MaterialTheme.typography.headlineLarge.copy(

@@ -1,43 +1,29 @@
 package com.inspiredandroid.max.ui.components
 
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import max.composeapp.generated.resources.Res
+import max.composeapp.generated.resources.logo
+import org.jetbrains.compose.resources.imageResource
 
+/**
+ * Displays the original Max logo statically (no spinning animation).
+ */
 @Composable
 fun LogoAnimation(
     modifier: Modifier = Modifier,
-    size: Dp = 72.dp,
-    animate: Boolean = false,
+    size: Dp = 144.dp,
 ) {
-    val rotationModifier = if (animate) {
-        val infiniteTransition = rememberInfiniteTransition(label = "logoRotation")
-        val rotationAngle by infiniteTransition.animateFloat(
-            initialValue = 0f,
-            targetValue = 360f,
-            animationSpec = infiniteRepeatable(
-                animation = tween(durationMillis = 12000, easing = LinearEasing),
-                repeatMode = RepeatMode.Restart,
-            ),
-            label = "rotationAngle",
-        )
-        Modifier.rotate(rotationAngle)
-    } else {
-        Modifier
-    }
-
-    MaxSunLogo(
-        modifier = modifier.then(rotationModifier),
-        size = size,
+    val imageBitmap = imageResource(Res.drawable.logo)
+    Image(
+        bitmap = imageBitmap,
         contentDescription = "Max Logo",
+        modifier = modifier.size(size),
+        filterQuality = FilterQuality.High,
     )
 }

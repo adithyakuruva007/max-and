@@ -247,7 +247,10 @@ internal fun HeartbeatSection(
                     DropdownMenu(
                         expanded = modelExpanded,
                         onDismissRequest = { modelExpanded = false },
-                        shape = RoundedCornerShape(16.dp),
+                        shape = RoundedCornerShape(12.dp),
+                        containerColor = com.inspiredandroid.max.ui.MaxColors.Card,
+                        tonalElevation = 0.dp,
+                        shadowElevation = 0.dp,
                     ) {
                         DropdownMenuItem(
                             text = {

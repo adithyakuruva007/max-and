@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -234,12 +235,13 @@ private fun AddSkillDialog(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        shape = androidx.compose.foundation.shape.RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
         containerColor = com.inspiredandroid.max.ui.MaxColors.Card,
         contentColor = com.inspiredandroid.max.ui.MaxColors.Text,
         tonalElevation = 0.dp,
     ) {
         val scrollState = rememberScrollState()
-        Box {
+        Box(modifier = Modifier.navigationBarsPadding()) {
             Column(
                 modifier = Modifier
                     .verticalScroll(scrollState)

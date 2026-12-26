@@ -2,14 +2,13 @@ package com.inspiredandroid.max.ui.chat.composables
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -39,22 +38,19 @@ import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupPositionProvider
 import androidx.compose.ui.window.PopupProperties
 import com.inspiredandroid.max.data.ServiceEntry
 import com.inspiredandroid.max.ui.MaxColors
-import com.inspiredandroid.max.ui.MaxRadii
 import com.inspiredandroid.max.ui.handCursor
 import com.inspiredandroid.max.ui.icons.MaxOutlineIcons
 import kotlinx.collections.immutable.ImmutableList
 import org.jetbrains.compose.resources.vectorResource
 
 /**
- * Bare model/service chip matching `.chip` in `max-ui-reference.html`
- * (40dp height, 14sp text + chevron-down, no border or fill).
- * Opens the existing service selector popup.
+ * Provider logo button in the prompt bar opening the configured service selector popup.
+ * Displays the active provider's icon cleanly without text while keeping full switching functionality.
  */
 @Composable
 internal fun ServiceSelector(
@@ -68,28 +64,19 @@ internal fun ServiceSelector(
     var expanded by remember { mutableStateOf(false) }
 
     Box(modifier = modifier) {
-        Row(
+        Box(
             modifier = Modifier
-                .height(40.dp)
+                .size(40.dp)
                 .clip(CircleShape)
+                .border(BorderStroke(1.dp, MaxColors.Outline), CircleShape)
                 .clickable { expanded = true }
-                .handCursor()
-                .padding(horizontal = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                .handCursor(),
+            contentAlignment = Alignment.Center,
         ) {
-            Text(
-                text = current.serviceName,
-                style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp),
-                color = MaxColors.Text,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.widthIn(max = 160.dp),
-            )
             Icon(
-                imageVector = MaxOutlineIcons.ChevronDown,
-                contentDescription = "Select model or service",
-                modifier = Modifier.size(18.dp),
+                imageVector = vectorResource(current.icon),
+                contentDescription = current.serviceName,
+                modifier = Modifier.size(20.dp),
                 tint = MaxColors.Text,
             )
         }
@@ -104,7 +91,7 @@ internal fun ServiceSelector(
                 BoxWithConstraints {
                     val maxMenuHeight = (maxHeight - 24.dp).coerceAtLeast(120.dp)
                     Surface(
-                        shape = RoundedCornerShape(MaxRadii.Card),
+                        shape = RoundedCornerShape(12.dp),
                         color = MaxColors.Card,
                         border = BorderStroke(1.dp, MaxColors.Outline),
                         shadowElevation = 0.dp,
@@ -149,7 +136,7 @@ private fun ServiceMenuItem(
 
     Row(
         modifier = Modifier
-            .clip(RoundedCornerShape(14.dp))
+            .clip(RoundedCornerShape(8.dp))
             .background(rowBackground)
             .clickable(onClick = onClick)
             .handCursor()

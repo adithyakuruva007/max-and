@@ -678,7 +678,14 @@ private fun RenderSelect(
             shape = RoundedCornerShape(12.dp),
             modifier = Modifier.fillMaxWidth().menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable).handCursor(),
         )
-        ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+        ExposedDropdownMenu(
+            expanded = expanded,
+            onDismissRequest = { expanded = false },
+            shape = RoundedCornerShape(12.dp),
+            containerColor = com.inspiredandroid.max.ui.MaxColors.Card,
+            tonalElevation = 0.dp,
+            shadowElevation = 0.dp,
+        ) {
             for (option in node.options) {
                 DropdownMenuItem(
                     text = { Text(option) },

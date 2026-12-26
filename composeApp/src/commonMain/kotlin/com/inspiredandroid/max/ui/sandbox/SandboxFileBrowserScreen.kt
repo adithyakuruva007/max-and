@@ -355,7 +355,10 @@ private fun FileRowMenu(
         DropdownMenu(
             expanded = expanded,
             onDismissRequest = { expanded = false },
-            shape = RoundedCornerShape(16.dp),
+            shape = RoundedCornerShape(12.dp),
+            containerColor = com.inspiredandroid.max.ui.MaxColors.Card,
+            tonalElevation = 0.dp,
+            shadowElevation = 0.dp,
         ) {
             if (!isDirectory) {
                 DropdownMenuItem(

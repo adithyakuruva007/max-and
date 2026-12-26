@@ -61,10 +61,10 @@ import com.inspiredandroid.max.ui.MaxColors
 import com.inspiredandroid.max.ui.MaxOutlinedTextField
 import com.inspiredandroid.max.ui.MaxRadii
 import com.inspiredandroid.max.ui.chat.ChatUiState
+import com.inspiredandroid.max.ui.components.LogoAnimation
 import com.inspiredandroid.max.ui.components.MaxPillButton
 import com.inspiredandroid.max.ui.components.MaxRoundIconButton
 import com.inspiredandroid.max.ui.components.MaxSectionLabel
-import com.inspiredandroid.max.ui.components.MaxSunLogo
 import com.inspiredandroid.max.ui.handCursor
 import com.inspiredandroid.max.ui.icons.MaxOutlineIcons
 import io.github.vinceglb.filekit.dialogs.FileKitType
@@ -115,7 +115,7 @@ fun Sidebar(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    MaxSunLogo(size = 32.dp, contentDescription = "Max Logo")
+                    LogoAnimation(size = 32.dp)
 
                     MaxRoundIconButton(
                         icon = MaxOutlineIcons.ChevronLeft,
@@ -240,7 +240,7 @@ fun Sidebar(
                                         DropdownMenu(
                                             expanded = menuExpanded,
                                             onDismissRequest = { menuExpanded = false },
-                                            shape = RoundedCornerShape(MaxRadii.Card),
+                                            shape = RoundedCornerShape(12.dp),
                                             containerColor = MaxColors.Card,
                                             tonalElevation = 0.dp,
                                             shadowElevation = 0.dp,

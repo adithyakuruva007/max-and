@@ -76,7 +76,9 @@ val MaxShapes = Shapes(
     small = RoundedCornerShape(MaxRadii.Control),
     medium = RoundedCornerShape(MaxRadii.Card),
     large = RoundedCornerShape(MaxRadii.Composer),
-    extraLarge = CircleShape,
+    // Keep extraLarge a normal card radius — CircleShape here causes Material 3
+    // ModalBottomSheet (which uses extraLarge.top()) to render as a giant arch clipping content.
+    extraLarge = RoundedCornerShape(MaxRadii.Card),
 )
 
 val MaxDarkColorScheme: ColorScheme = darkColorScheme(

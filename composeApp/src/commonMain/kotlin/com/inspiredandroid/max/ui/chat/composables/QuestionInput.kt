@@ -317,7 +317,7 @@ fun QuestionInput(
                     DropdownMenu(
                         expanded = menuExpanded,
                         onDismissRequest = { menuExpanded = false },
-                        shape = RoundedCornerShape(MaxRadii.Card),
+                        shape = RoundedCornerShape(12.dp),
                         containerColor = MaxColors.Card,
                         tonalElevation = 0.dp,
                         shadowElevation = 0.dp,
