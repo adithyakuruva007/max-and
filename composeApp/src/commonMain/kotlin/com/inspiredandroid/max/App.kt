@@ -2,6 +2,7 @@
 
 package com.inspiredandroid.max
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
@@ -65,6 +66,7 @@ import com.inspiredandroid.max.tools.SmsPermissionController
 import com.inspiredandroid.max.tools.SmsSendPermissionController
 import com.inspiredandroid.max.ui.MaxColors
 import com.inspiredandroid.max.ui.MaxDarkColorScheme
+import com.inspiredandroid.max.ui.MaxMotion
 import com.inspiredandroid.max.ui.Theme
 import com.inspiredandroid.max.ui.chat.ChatScreen
 import com.inspiredandroid.max.ui.chat.ChatViewModel
@@ -195,7 +197,9 @@ private fun AppContent(
 
                 var sidebarExpanded by remember { mutableStateOf(currentPlatform !is Platform.Mobile) }
                 var showSettingsInSidebar by remember { mutableStateOf(false) }
+                // Kept intact during exit animation so closing a sub-screen doesn't flicker to the Settings list.
                 var settingsInitialTab by remember { mutableStateOf<SettingsTab?>(null) }
+                var settingsExitDirectly by remember { mutableStateOf(false) }
                 var showNotificationsInSidebar by remember { mutableStateOf(false) }
                 val chatUiState by chatViewModel.state.collectAsStateWithLifecycle()
 
@@ -227,7 +231,6 @@ private fun AppContent(
                         } else if (showSettingsInSidebar) {
                             chatViewModel.refreshSettings()
                             showSettingsInSidebar = false
-                            settingsInitialTab = null
                         } else if (showNotificationsInSidebar) {
                             showNotificationsInSidebar = false
                         } else if (sidebarExpanded) {
@@ -246,6 +249,7 @@ private fun AppContent(
                                 onNavigateToSettings = {
                                     sidebarExpanded = false
                                     settingsInitialTab = null
+                                    settingsExitDirectly = false
                                     showSettingsInSidebar = true
                                     showNotificationsInSidebar = false
                                 },
@@ -281,12 +285,14 @@ private fun AppContent(
                                         onNavigateToSettings = {
                                             sidebarExpanded = false
                                             settingsInitialTab = null
+                                            settingsExitDirectly = false
                                             showSettingsInSidebar = true
                                             showNotificationsInSidebar = false
                                         },
                                         onNavigateToServices = {
                                             sidebarExpanded = false
                                             settingsInitialTab = SettingsTab.Services
+                                            settingsExitDirectly = true
                                             showSettingsInSidebar = true
                                             showNotificationsInSidebar = false
                                         },
@@ -305,52 +311,61 @@ private fun AppContent(
                         }
                     )
 
-                        if (showSettingsInSidebar) {
-                            Box(
-                                Modifier
-                                    .fillMaxSize()
-                                    .background(MaterialTheme.colorScheme.background)
-                                    .clickable(
-                                        interactionSource = remember { MutableInteractionSource() },
-                                        indication = null,
-                                        onClick = {},
-                                    ),
-                            ) {
-                                SettingsScreen(
-                                    onNavigateBack = {
-                                        chatViewModel.refreshSettings()
-                                        showSettingsInSidebar = false
-                                        settingsInitialTab = null
-                                    },
-                                    navigationTabBar = null,
-                                    onToggleSidebar = { sidebarExpanded = false },
-                                    isSidebarExpanded = sidebarExpanded,
-                                    initialTab = settingsInitialTab,
-                                )
-                            }
-                        } else if (showNotificationsInSidebar) {
-                            Box(
-                                Modifier
-                                    .fillMaxSize()
-                                    .background(MaterialTheme.colorScheme.background)
-                                    .clickable(
-                                        interactionSource = remember { MutableInteractionSource() },
-                                        indication = null,
-                                        onClick = {},
-                                    ),
-                            ) {
-                                NotificationsScreen(
-                                    state = chatUiState,
-                                    onNavigateBack = {
-                                        showNotificationsInSidebar = false
-                                    },
-                                    onNotificationClicked = { _ ->
-                                        showNotificationsInSidebar = false
-                                        sidebarExpanded = false
-                                    }
-                                )
-                            }
+                    AnimatedVisibility(
+                        visible = showSettingsInSidebar,
+                        enter = MaxMotion.screenEnter(),
+                        exit = MaxMotion.screenExit(),
+                    ) {
+                        Box(
+                            Modifier
+                                .fillMaxSize()
+                                .background(MaterialTheme.colorScheme.background)
+                                .clickable(
+                                    interactionSource = remember { MutableInteractionSource() },
+                                    indication = null,
+                                    onClick = {},
+                                ),
+                        ) {
+                            SettingsScreen(
+                                onNavigateBack = {
+                                    chatViewModel.refreshSettings()
+                                    showSettingsInSidebar = false
+                                },
+                                navigationTabBar = null,
+                                onToggleSidebar = { sidebarExpanded = false },
+                                isSidebarExpanded = sidebarExpanded,
+                                initialTab = settingsInitialTab,
+                                exitDirectlyFromInitialTab = settingsExitDirectly,
+                            )
                         }
+                    }
+                    AnimatedVisibility(
+                        visible = showNotificationsInSidebar,
+                        enter = MaxMotion.screenEnter(),
+                        exit = MaxMotion.screenExit(),
+                    ) {
+                        Box(
+                            Modifier
+                                .fillMaxSize()
+                                .background(MaterialTheme.colorScheme.background)
+                                .clickable(
+                                    interactionSource = remember { MutableInteractionSource() },
+                                    indication = null,
+                                    onClick = {},
+                                ),
+                        ) {
+                            NotificationsScreen(
+                                state = chatUiState,
+                                onNavigateBack = {
+                                    showNotificationsInSidebar = false
+                                },
+                                onNotificationClicked = { _ ->
+                                    showNotificationsInSidebar = false
+                                    sidebarExpanded = false
+                                },
+                            )
+                        }
+                    }
                 } else {
                     Row(Modifier.fillMaxSize()) {
                         if (sidebarExpanded) {
@@ -359,6 +374,7 @@ private fun AppContent(
                                 currentConversationId = chatUiState.currentConversationId,
                                 onNavigateToSettings = {
                                     settingsInitialTab = null
+                                    settingsExitDirectly = false
                                     val currentRoute = navController.currentBackStackEntry?.destination?.route ?: ""
                                     if (currentRoute.contains("settings", ignoreCase = true)) {
                                         navController.navigate(Home) {
@@ -397,6 +413,10 @@ private fun AppContent(
                             NavHost(
                                 navController,
                                 startDestination = Home,
+                                enterTransition = { MaxMotion.navForwardEnter() },
+                                exitTransition = { MaxMotion.navForwardExit() },
+                                popEnterTransition = { MaxMotion.navPopEnter() },
+                                popExitTransition = { MaxMotion.navPopExit() },
                                 modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background),
                             ) {
                                 composable<Home> {
@@ -405,6 +425,7 @@ private fun AppContent(
                                         textToSpeech = textToSpeech,
                                         onNavigateToSettings = {
                                             settingsInitialTab = null
+                                            settingsExitDirectly = false
                                             val currentRoute = navController.currentBackStackEntry?.destination?.route ?: ""
                                             if (currentRoute.contains("settings", ignoreCase = true)) {
                                                 navController.navigate(Home) {
@@ -416,6 +437,7 @@ private fun AppContent(
                                         },
                                         onNavigateToServices = {
                                             settingsInitialTab = SettingsTab.Services
+                                            settingsExitDirectly = true
                                             val currentRoute = navController.currentBackStackEntry?.destination?.route ?: ""
                                             if (currentRoute.contains("settings", ignoreCase = true)) {
                                                 navController.navigate(Home) {
@@ -445,13 +467,13 @@ private fun AppContent(
                                     SettingsScreen(
                                         onNavigateBack = {
                                             chatViewModel.refreshSettings()
-                                            settingsInitialTab = null
                                             navController.navigateUp()
                                         },
                                         navigationTabBar = null,
                                         onToggleSidebar = { sidebarExpanded = !sidebarExpanded },
                                         isSidebarExpanded = sidebarExpanded,
                                         initialTab = settingsInitialTab,
+                                        exitDirectlyFromInitialTab = settingsExitDirectly,
                                     )
                                 }
                                 composable<Notifications> {

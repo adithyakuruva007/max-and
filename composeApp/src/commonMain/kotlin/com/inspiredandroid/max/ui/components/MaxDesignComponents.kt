@@ -1,5 +1,11 @@
 package com.inspiredandroid.max.ui.components
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -47,6 +53,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.inspiredandroid.max.ui.MaxColors
+import com.inspiredandroid.max.ui.MaxMotion
 import com.inspiredandroid.max.ui.MaxRadii
 import com.inspiredandroid.max.ui.Theme
 import com.inspiredandroid.max.ui.handCursor
@@ -118,20 +125,31 @@ fun MaxTopBar(
         ) {
             leading?.invoke()
         }
-        Text(
-            text = title,
-            style = MaterialTheme.typography.titleMedium.copy(
-                fontSize = 18.sp,
-                fontWeight = FontWeight.Medium,
-            ),
-            color = MaxColors.Text,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
+        AnimatedContent(
+            targetState = title,
+            transitionSpec = {
+                (fadeIn(tween(MaxMotion.TITLE_FADE_MS, easing = MaxMotion.EmphasizedDecelerate)) togetherWith
+                    fadeOut(tween(140, easing = MaxMotion.EmphasizedAccelerate)))
+                    .using(SizeTransform(clip = false))
+            },
+            contentAlignment = Alignment.Center,
             modifier = Modifier
                 .align(Alignment.Center)
                 .padding(horizontal = titleHorizontalPadding),
-            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-        )
+            label = "topbar_title",
+        ) { targetTitle ->
+            Text(
+                text = targetTitle,
+                style = MaterialTheme.typography.titleMedium.copy(
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Medium,
+                ),
+                color = MaxColors.Text,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            )
+        }
         Box(
             modifier = Modifier
                 .align(Alignment.CenterEnd)

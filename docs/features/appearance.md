@@ -10,7 +10,8 @@ The UI avoids shadows, tonal elevation tinting, gradients, and blue accents. Typ
 
 - **Unified dark palette**: The application renders the flat dark reference palette across mobile and desktop regardless of system light/dark preference. System status and navigation bars always use light icons over transparent bars so controls remain readable against `#1A1A1E`.
 - **Pre-Compose launch frame**: Both day and night Android window styles set the window background to `#1A1A1E` to avoid a white or mismatched flash during cold start.
-- **Navigation chrome**: Home uses a centered header with round outline buttons (`48dp`), the original Max logo displayed statically (no spinning), and a flat composer whose bottom-right controls show the active provider logo button (opening the service selector popup) beside the primary round button that transitions between voice input (empty), send (text entered), and stop (loading). Settings opens a vertical grouped list where each section navigates to its own screen with back navigation.
+- **Navigation chrome**: Home uses a centered header with round outline buttons (`48dp`), the original Max logo displayed statically (no spinning), a short time-aware 2–3 word greeting when the chat is empty, and a flat composer whose bottom-right controls show the active provider logo button (opening the service selector popup) beside the primary round button that transitions between voice input (empty), send (text entered), and stop (loading). Settings opens a vertical grouped list where each section navigates to its own screen with back navigation; opening Services directly from the chat header's top-right button returns directly to chat on back.
+- **Navigation motion**: Screen transitions between chat, Settings, and Notifications use horizontal slide-and-fade animations with Material 3 emphasized easing (no shadows, gradients, or bounce). Moving between the Settings list and its sub-screens uses directional shared-axis horizontal slide-and-fade transitions while header titles cross-fade.
 - **Accessibility & menus**: Connection status dots in Services carry explicit content descriptions matching each connection state. All modal bottom sheets and dialogs use flat `#242428` surfaces with zero tonal elevation and normal `20dp` top corners (avoiding arched clipping); dropdown menus use `12dp` corners and respect safe insets.
 - **Iconography**: Core navigation and action controls share a single outline stroke icon style (`24×24` viewport, `1.8` stroke weight, rounded caps and joins).
 
@@ -23,7 +24,8 @@ When adding new surfaces, use the shared card (`#242428`, `20dp` radius), groupe
 | File | Purpose |
 |------|---------|
 | `composeApp/.../ui/Theme.kt` | Reference palette tokens, radii, shapes, Geist typography, and flat surface helpers |
-| `composeApp/.../ui/components/MaxDesignComponents.kt` | Shared round icon button, top bar, section label, grouped card, list row, pill button, status dot, and composer card with previews |
+| `composeApp/.../ui/MaxMotion.kt` | Shared Material 3 emphasized slide-and-fade navigation transition specs |
+| `composeApp/.../ui/components/MaxDesignComponents.kt` | Shared round icon button, top bar (with title cross-fade), section label, grouped card, list row, pill button, status dot, and composer card with previews |
 | `composeApp/.../ui/components/MaxSunLogo.kt` | Vector 10-ray sunburst brand mark |
 | `composeApp/.../ui/icons/MaxOutlineIcons.kt` | Consistent outline icon set used across navigation and controls |
 | `composeApp/.../ui/components/AnimatedGradientBorder.kt` | Flat outline border helper replacing legacy gradient borders |

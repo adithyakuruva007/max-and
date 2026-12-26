@@ -1,6 +1,6 @@
 # Chat & Conversations
 
-**Last verified:** 2026-05-28
+**Last verified:** 2026-12-26
 
 Max's chat system manages the message history, conversation persistence, file attachments, and speech output. Conversations are service-independent — switching providers does not affect which conversation is loaded or restored. Multiple conversations are persisted and browsable via a history sheet.
 
@@ -113,7 +113,7 @@ Multiple files can be attached to a single prompt. Each file is added one at a t
 - **Scroll to bottom**: a small floating action button (down arrow) appears when the user has scrolled up past the latest messages; tapping it animates back to the bottom
 - **Messages**: user (right-aligned, with optional image preview), assistant (Markdown-rendered + action buttons), tool executing (spinner), loading indicator, error with retry. When the fallback chain answered with an alternate service rather than the user's selected one, a small "Answered by …" label is shown under the assistant message naming the service that produced the response
 - **Input**: text field, send/stop button, attachment button, file chip
-- **Empty state**: animated logo + welcome message
+- **Empty state**: static Max logo + short time-of-day aware 2–3 word greeting that rotates on each open and app resume without immediately repeating
 - **Drag-and-drop**: supported for file attachments
 - **History sheet**: bottom sheet listing saved conversations with title, date, active highlight, and delete
 
@@ -128,6 +128,8 @@ Multiple files can be attached to a single prompt. Each file is added one at a t
 | `composeApp/src/commonMain/.../ui/chat/ChatViewModel.kt` | Chat UI state, send/retry/regenerate/cancel/loadConversation/deleteConversation actions |
 | `composeApp/src/commonMain/.../ui/chat/ChatScreen.kt` | Chat UI composables, history sheet and heartbeat banner wiring |
 | `composeApp/src/commonMain/.../ui/chat/composables/ChatHistorySheet.kt` | Bottom sheet listing saved conversations |
+| `composeApp/src/commonMain/.../ui/chat/composables/EmptyState.kt` | Empty chat view with static logo and dynamic greeting refreshed on entry and resume |
+| `composeApp/src/commonMain/.../ui/chat/composables/MaxGreeting.kt` | Time-of-day and general short greeting pools with non-repeating selection |
 | `composeApp/src/commonMain/.../ui/chat/composables/HeartbeatBanner.kt` | Dismissable banner for heartbeat notifications |
 | `composeApp/src/commonMain/.../ui/chat/composables/TopBar.kt` | Top bar with new chat, history, TTS, and settings icons |
 | `composeApp/src/commonMain/.../ui/chat/composables/QuestionInput.kt` | Text input with send/stop button |

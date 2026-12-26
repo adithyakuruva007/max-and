@@ -2,6 +2,7 @@
 
 package com.inspiredandroid.max.ui.settings
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -57,6 +58,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.inspiredandroid.max.PlatformBackHandler
 import com.inspiredandroid.max.ui.MaxColors
+import com.inspiredandroid.max.ui.MaxMotion
 import com.inspiredandroid.max.ui.MaxRadii
 import com.inspiredandroid.max.ui.components.MaxGroupedCard
 import com.inspiredandroid.max.ui.components.MaxListRow
@@ -101,6 +103,7 @@ fun SettingsScreen(
     onToggleSidebar: () -> Unit = {},
     isSidebarExpanded: Boolean = true,
     initialTab: SettingsTab? = null,
+    exitDirectlyFromInitialTab: Boolean = false,
 ) {
     val uiState by viewModel.state.collectAsStateWithLifecycle()
     val sandboxState by sandboxViewModel.state.collectAsStateWithLifecycle()
@@ -130,6 +133,7 @@ fun SettingsScreen(
         onToggleSidebar = onToggleSidebar,
         isSidebarExpanded = isSidebarExpanded,
         initialTab = initialTab,
+        exitDirectlyFromInitialTab = exitDirectlyFromInitialTab,
     )
 }
 
@@ -148,6 +152,7 @@ fun SettingsScreenContent(
     onToggleSidebar: () -> Unit = {},
     isSidebarExpanded: Boolean = true,
     initialTab: SettingsTab? = null,
+    exitDirectlyFromInitialTab: Boolean = false,
 ) {
     var activeTabName by rememberSaveable(initialTab) { mutableStateOf(initialTab?.name) }
     val activeTab = activeTabName?.let { name -> SettingsTab.entries.firstOrNull { it.name == name } }
@@ -167,8 +172,10 @@ fun SettingsScreenContent(
         actions.copy(onSelectTab = openTab)
     }
 
-    // System back on any Settings sub-screen returns to the grouped list.
-    PlatformBackHandler(enabled = activeTab != null) {
+    val canPopToSettingsList = activeTab != null && !(exitDirectlyFromInitialTab && activeTab == initialTab)
+
+    // System back on a sub-screen returns to the grouped list unless opened directly from Chat (e.g. Services).
+    PlatformBackHandler(enabled = canPopToSettingsList) {
         activeTabName = null
     }
 
@@ -239,7 +246,7 @@ fun SettingsScreenContent(
 
     val headerTitle = activeTab?.let { settingsTabLabel(it) } ?: "Settings"
     val handleBack: () -> Unit = {
-        if (activeTab != null) {
+        if (canPopToSettingsList) {
             activeTabName = null
         } else {
             onNavigateBack()
@@ -267,132 +274,144 @@ fun SettingsScreenContent(
                 trailing = null,
             )
 
-            val currentDetail = activeTab
-            val settingsScrollState = rememberScrollState()
-            LaunchedEffect(currentDetail) {
-                settingsScrollState.scrollTo(0)
-            }
-            Box(Modifier.weight(1f).fillMaxWidth()) {
-                Column(
-                    Modifier
-                        .fillMaxWidth()
-                        .verticalScroll(settingsScrollState),
-                    horizontalAlignment = CenterHorizontally,
-                ) {
-                    val maxContentWidth = when (currentDetail) {
-                        null, SettingsTab.Services -> 560.dp
-                        else -> 900.dp
+            AnimatedContent(
+                targetState = activeTab,
+                transitionSpec = {
+                    val isBackToList = initialState != null && targetState == null
+                    val isTabOrderBack = initialState != null && targetState != null &&
+                        targetState.ordinal < initialState.ordinal
+                    if (isBackToList || isTabOrderBack) {
+                        MaxMotion.sharedAxisXBack()
+                    } else {
+                        MaxMotion.sharedAxisXForward()
                     }
+                },
+                modifier = Modifier.weight(1f).fillMaxWidth(),
+                label = "settings_navigation",
+            ) { currentDetail ->
+                val settingsScrollState = rememberScrollState()
+                Box(Modifier.fillMaxSize()) {
                     Column(
                         Modifier
-                            .widthIn(max = maxContentWidth)
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp),
+                            .fillMaxSize()
+                            .verticalScroll(settingsScrollState),
                         horizontalAlignment = CenterHorizontally,
                     ) {
-                        if (currentDetail == null) {
-                            MaxSectionLabel(text = "Assistant")
-                            MaxGroupedCard {
-                                visibleTabs.forEach { tab ->
-                                    val countBadge = if (tab == SettingsTab.Services && filteredUiState.configuredServices.isNotEmpty()) {
-                                        filteredUiState.configuredServices.size.toString()
-                                    } else {
-                                        null
+                        val maxContentWidth = when (currentDetail) {
+                            null, SettingsTab.Services -> 560.dp
+                            else -> 900.dp
+                        }
+                        Column(
+                            Modifier
+                                .widthIn(max = maxContentWidth)
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp),
+                            horizontalAlignment = CenterHorizontally,
+                        ) {
+                            if (currentDetail == null) {
+                                MaxSectionLabel(text = "Assistant")
+                                MaxGroupedCard {
+                                    visibleTabs.forEach { tab ->
+                                        val countBadge = if (tab == SettingsTab.Services && filteredUiState.configuredServices.isNotEmpty()) {
+                                            filteredUiState.configuredServices.size.toString()
+                                        } else {
+                                            null
+                                        }
+                                        MaxListRow(
+                                            title = settingsTabLabel(tab),
+                                            trailingText = countBadge,
+                                            leading = {
+                                                Icon(
+                                                    imageVector = settingsTabIcon(tab),
+                                                    contentDescription = null,
+                                                    tint = MaxColors.Accent,
+                                                    modifier = Modifier.size(22.dp),
+                                                )
+                                            },
+                                            trailing = {
+                                                Icon(
+                                                    imageVector = MaxOutlineIcons.ChevronRight,
+                                                    contentDescription = null,
+                                                    tint = MaxColors.Text,
+                                                    modifier = Modifier.size(22.dp),
+                                                )
+                                            },
+                                            onClick = { openTab(tab) },
+                                        )
                                     }
-                                    MaxListRow(
-                                        title = settingsTabLabel(tab),
-                                        trailingText = countBadge,
-                                        leading = {
-                                            Icon(
-                                                imageVector = settingsTabIcon(tab),
-                                                contentDescription = null,
-                                                tint = MaxColors.Accent,
-                                                modifier = Modifier.size(22.dp),
-                                            )
-                                        },
-                                        trailing = {
-                                            Icon(
-                                                imageVector = MaxOutlineIcons.ChevronRight,
-                                                contentDescription = null,
-                                                tint = MaxColors.Text,
-                                                modifier = Modifier.size(22.dp),
-                                            )
-                                        },
-                                        onClick = { openTab(tab) },
-                                    )
                                 }
+                                BottomInfo()
+                            } else {
+                                Spacer(Modifier.height(8.dp))
+                                when (currentDetail) {
+                                    SettingsTab.General -> {
+                                        GeneralContent(uiState = filteredUiState, actions = subActions)
+                                    }
+
+                                    SettingsTab.Agent -> {
+                                        AgentContent(uiState = filteredUiState, actions = subActions)
+                                    }
+
+                                    SettingsTab.Services -> {
+                                        ServicesContent(uiState = filteredUiState, actions = subActions)
+                                    }
+
+                                    SettingsTab.Integrations -> {
+                                        IntegrationsContent(
+                                            state = filteredUiState,
+                                            actions = subActions,
+                                        )
+                                    }
+
+                                    SettingsTab.Tools -> {
+                                        ToolsContent(
+                                            tools = filteredUiState.tools,
+                                            onToggleTool = subActions.onToggleTool,
+                                            mcpServers = filteredUiState.mcpServers,
+                                            onAddMcpServer = subActions.onAddMcpServer,
+                                            onRemoveMcpServer = subActions.onRemoveMcpServer,
+                                            onToggleMcpServer = subActions.onToggleMcpServer,
+                                            onRefreshMcpServer = subActions.onRefreshMcpServer,
+                                            showAddMcpServerDialog = filteredUiState.showAddMcpServerDialog,
+                                            onShowAddMcpServerDialog = subActions.onShowAddMcpServerDialog,
+                                            onAddPopularMcpServer = subActions.onAddPopularMcpServer,
+                                            skills = filteredUiState.skills,
+                                            onUninstallSkill = subActions.onUninstallSkill,
+                                            showAddSkillDialog = filteredUiState.showAddSkillDialog,
+                                            onShowAddSkillDialog = subActions.onShowAddSkillDialog,
+                                            onInstallGitHubSkill = subActions.onInstallGitHubSkill,
+                                            onInstallBrowsedSkill = subActions.onInstallBrowsedSkill,
+                                            isInstallingSkill = filteredUiState.isInstallingSkill,
+                                            skillInstallError = filteredUiState.skillInstallError,
+                                            browsableSkills = filteredUiState.browsableSkills,
+                                            isBrowsingSkills = filteredUiState.isBrowsingSkills,
+                                            browseSkillsFailed = filteredUiState.browseSkillsFailed,
+                                            showSkills = sandboxState.showSandbox,
+                                            isSandboxInstalled = sandboxState.sandboxInstalled,
+                                            onNavigateToSandbox = { openTab(SettingsTab.Sandbox) },
+                                        )
+                                    }
+
+                                    SettingsTab.Sandbox -> {
+                                        SandboxSettingsCard(
+                                            sandboxState = sandboxState,
+                                            onToggleSandbox = onToggleSandbox,
+                                            onSetupSandbox = onSetupSandbox,
+                                            onCancelSandbox = onCancelSandbox,
+                                            onResetSandbox = onResetSandbox,
+                                            onInstallPackages = onInstallPackages,
+                                        )
+                                    }
+                                }
+                                Spacer(Modifier.height(24.dp))
                             }
-                            BottomInfo()
-                        } else {
-                            Spacer(Modifier.height(8.dp))
-                            when (currentDetail) {
-                                SettingsTab.General -> {
-                                    GeneralContent(uiState = filteredUiState, actions = subActions)
-                                }
-
-                                SettingsTab.Agent -> {
-                                    AgentContent(uiState = filteredUiState, actions = subActions)
-                                }
-
-                                SettingsTab.Services -> {
-                                    ServicesContent(uiState = filteredUiState, actions = subActions)
-                                }
-
-                                SettingsTab.Integrations -> {
-                                    IntegrationsContent(
-                                        state = filteredUiState,
-                                        actions = subActions,
-                                    )
-                                }
-
-                                SettingsTab.Tools -> {
-                                    ToolsContent(
-                                        tools = filteredUiState.tools,
-                                        onToggleTool = subActions.onToggleTool,
-                                        mcpServers = filteredUiState.mcpServers,
-                                        onAddMcpServer = subActions.onAddMcpServer,
-                                        onRemoveMcpServer = subActions.onRemoveMcpServer,
-                                        onToggleMcpServer = subActions.onToggleMcpServer,
-                                        onRefreshMcpServer = subActions.onRefreshMcpServer,
-                                        showAddMcpServerDialog = filteredUiState.showAddMcpServerDialog,
-                                        onShowAddMcpServerDialog = subActions.onShowAddMcpServerDialog,
-                                        onAddPopularMcpServer = subActions.onAddPopularMcpServer,
-                                        skills = filteredUiState.skills,
-                                        onUninstallSkill = subActions.onUninstallSkill,
-                                        showAddSkillDialog = filteredUiState.showAddSkillDialog,
-                                        onShowAddSkillDialog = subActions.onShowAddSkillDialog,
-                                        onInstallGitHubSkill = subActions.onInstallGitHubSkill,
-                                        onInstallBrowsedSkill = subActions.onInstallBrowsedSkill,
-                                        isInstallingSkill = filteredUiState.isInstallingSkill,
-                                        skillInstallError = filteredUiState.skillInstallError,
-                                        browsableSkills = filteredUiState.browsableSkills,
-                                        isBrowsingSkills = filteredUiState.isBrowsingSkills,
-                                        browseSkillsFailed = filteredUiState.browseSkillsFailed,
-                                        showSkills = sandboxState.showSandbox,
-                                        isSandboxInstalled = sandboxState.sandboxInstalled,
-                                        onNavigateToSandbox = { openTab(SettingsTab.Sandbox) },
-                                    )
-                                }
-
-                                SettingsTab.Sandbox -> {
-                                    SandboxSettingsCard(
-                                        sandboxState = sandboxState,
-                                        onToggleSandbox = onToggleSandbox,
-                                        onSetupSandbox = onSetupSandbox,
-                                        onCancelSandbox = onCancelSandbox,
-                                        onResetSandbox = onResetSandbox,
-                                        onInstallPackages = onInstallPackages,
-                                    )
-                                }
-                            }
-                            Spacer(Modifier.height(24.dp))
                         }
                     }
+                    VerticalScrollbarForScroll(
+                        scrollState = settingsScrollState,
+                        modifier = Modifier.align(Alignment.CenterEnd).fillMaxHeight(),
+                    )
                 }
-                VerticalScrollbarForScroll(
-                    scrollState = settingsScrollState,
-                    modifier = Modifier.align(Alignment.CenterEnd).fillMaxHeight(),
-                )
             }
         }
         SnackbarHost(
